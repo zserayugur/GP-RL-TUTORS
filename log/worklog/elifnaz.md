@@ -1,7 +1,11 @@
 # İş günlüğü — Elifnaz
 
 En yeni kayıt en üstte. Biçim için `README.md` dosyasına bak.
-
+### 02.12.2026 — Meeting 7
+- Toplantı notlarına dayanarak 7. toplantı tutanağını hazırladım.
+- Öğrenci modeli, LLM öğrenci ve RL tutor için ayrı değerlendirme metrikleri ele alındı.
+- Sonraki işlerim: SFS makalesini ve güven aralığı yöntemini incelemek; Qwen için base/prompt/LoRA karşılaştırma planını netleştirmek; RL tutor metrikleri ve ödül ağırlıkları için öneri hazırlamak.
+- Toplantı tutanağı log/meetings klasörüne eklenmek üzere PR’a gönderildi.
 ## 2026-11-24 — LLM öğrencinin şık yanıtını soru bankasıyla eşleme (FR-40 hazırlığı)
 
 - **Ne yapıldı:** Gösterilen A/B/C/D harfini orijinal soru-şık çiftine eşleyen bağımsız adaptör ve SQLite şemasıyla testler eklendi.
