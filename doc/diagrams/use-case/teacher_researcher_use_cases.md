@@ -23,14 +23,15 @@
 | Field | Description |
 |---|---|
 | Actor | Teacher / Researcher |
-| Goal | Add new teaching items to the item bank. |
+| Goal | Add new questions, hints and short lectures to the item bank. |
 | Preconditions | The actor is logged in. |
 | Trigger | The actor chooses "Upload content". |
-| Main flow | 1. The actor selects the upload type (form, JSON or CSV). 2. The actor provides the items. 3. The system runs automatic validation (UC-17). 4. The system stores valid items with status *pending* (the actor may first save them as *draft*). 5. The system shows the result. |
-| Alternative flows | 2a. The actor saves the upload as a draft and submits it later. |
-| Error flows | 3a. Validation finds errors: the system lists them per item and stores nothing until they are fixed. |
+| Main flow | 1. The actor selects the upload type (form, JSON or CSV). 2. The actor provides the content; for a question this includes the skill, difficulty, correct answer, misconception-linked distractors, hint, worked example, explanation and source. 3. The system runs automatic validation on each item (UC-17). 4. The system stores the valid items as *draft* and reports the invalid ones with reasons. 5. The actor submits the drafts for review; their status becomes *pending*. |
+| Alternative flows | 5a. The actor keeps the items as drafts and submits them later. |
+| Error flows | 3a. The file cannot be read (wrong format): the system stores nothing and shows the error. |
 | Postconditions | New items exist with status draft or pending. They are not yet usable by the tutor. |
 | Includes | UC-17 |
+| Notes | The starting item bank prepared and checked by the project team is loaded directly as approved; content added later by teachers goes through draft, pending, approved or rejected. |
 | Requirements | FR-09, FR-10 |
 
 ### UC-13 Edit content
@@ -38,11 +39,11 @@
 | Field | Description |
 |---|---|
 | Actor | Teacher / Researcher |
-| Goal | Change an existing item, or correct an item the reviewer asked to change. |
+| Goal | Change an existing question, hint or short lecture, or correct one the reviewer asked to change. |
 | Preconditions | The actor is logged in; the item exists. |
 | Trigger | The actor opens an item (from the content list, or from a reviewer's change request). |
-| Main flow | 1. The actor edits the item. 2. The system runs automatic validation (UC-17). 3. The system saves the item as a new version with status *pending* (or *draft*). |
-| Alternative flows | 1a. The reviewer asked for changes in UC-10: the system shows the reviewer's comment while the actor edits. |
+| Main flow | 1. The actor edits the item. 2. The system runs automatic validation (UC-17). 3. The system saves the item as a new *draft* version. 4. The actor submits it for review (*pending*). |
+| Alternative flows | 1a. The reviewer requested a correction in UC-10: the system shows the reviewer's comment while the actor edits. |
 | Error flows | 2a. Validation fails: the system shows the errors and keeps the previous version. |
 | Postconditions | A new version of the item exists; earlier experiment snapshots are not changed (FR-12). |
 | Includes | UC-17 |
@@ -57,7 +58,7 @@
 | Preconditions | The actor is logged in. |
 | Trigger | The actor opens the content list. |
 | Main flow | 1. The system lists the actor's items with status, skill and last change. 2. The actor filters by status or skill. 3. The actor opens an item to see its history and any reviewer comment. |
-| Alternative flows | 3a. The item was rejected or returned: the actor continues with UC-13. |
+| Alternative flows | 3a. The item was rejected, or a correction was requested: the actor continues with UC-13. |
 | Error flows | — |
 | Postconditions | None (read only). |
 | Requirements | FR-11 |
@@ -70,7 +71,7 @@
 | Goal | Reject malformed items before a human reviews them. |
 | Preconditions | An item has been uploaded or edited. |
 | Trigger | UC-08 or UC-13 reaches its validation step. |
-| Main flow | 1. The system checks the required fields (skill, correct answer, question text, source and license). 2. For multiple-choice items it checks that there are four options, exactly one correct, and that every wrong option is mapped to a misconception. 3. It flags items that contain a visual (these are stored but not used in experiments). 4. It reports the result. |
+| Main flow | 1. The system checks the required fields (skill, difficulty, correct answer, question text, source and license). 2. For multiple-choice items it checks that there are four options, exactly one correct, and that every wrong option is mapped to a misconception. 3. It flags items that contain a visual (these are stored but not used in experiments). 4. It reports the result. |
 | Alternative flows | 3a. Short-answer items (tests) skip the option checks and are checked for a canonical answer instead. |
 | Error flows | 1a. A required field is missing: the item is marked invalid with the reason. |
 | Postconditions | Each item has a validation result. |
@@ -84,7 +85,7 @@
 | Goal | See the items waiting for a decision and inspect them. |
 | Preconditions | The reviewer is logged in. Items with status *pending* exist. |
 | Trigger | The reviewer opens the review queue. |
-| Main flow | 1. The system lists pending items, excluding the reviewer's own. 2. The reviewer opens an item. 3. The system shows the item, its options with misconceptions, the validation result and its version history. 4. The reviewer continues with UC-10. |
+| Main flow | 1. The system lists pending items, excluding the reviewer's own. 2. The reviewer opens an item. 3. The system shows the item, its options with misconceptions, the validation result and its version history. The reviewer checks mathematical correctness, the difficulty label and the distractor-misconception mapping. 4. The reviewer continues with UC-10. |
 | Alternative flows | 1a. The queue is empty: the system says there is nothing to review. |
 | Error flows | — |
 | Postconditions | None (read only). |
@@ -97,9 +98,9 @@
 | Actor | Content Reviewer |
 | Goal | Decide whether an item may enter the tutor's item pool. |
 | Preconditions | The reviewer has opened a pending item (UC-09). The reviewer is not the author of the item. |
-| Trigger | The reviewer chooses approve, reject or request changes. |
+| Trigger | The reviewer chooses approve, reject or request correction. |
 | Main flow | 1. The reviewer approves the item. 2. The system sets its status to *approved* and adds it to the pool available for the next snapshot. |
-| Alternative flows | 1a. Reject: the reviewer gives a reason; the status becomes *rejected*. 1b. Request changes: the reviewer writes a comment; the status becomes *returned* and the author continues with UC-13. |
+| Alternative flows | 1a. Reject: the reviewer gives a reason; the status becomes *rejected*. 1b. Request correction: the reviewer writes a comment; the item goes back to *draft* with that comment and the author continues with UC-13. |
 | Error flows | 1c. The reviewer is the author: the system blocks the decision (FR-11). |
 | Postconditions | The item has a decision and a recorded reason. Only approved, visual-free items are usable by the tutor. |
 | Requirements | FR-11, FR-12 |
@@ -113,8 +114,8 @@
 **Use cases in this diagram**
 
 - **UC-15 Calibrate simulator:** fit the student-model parameters from data.
-- **UC-14 Train and save policy:** train one tutoring policy on one simulator and store it.
-- **UC-05 Run cross-simulator experiment:** evaluate saved policies and baselines on several simulators.
+- **UC-14 Train and save policy:** train one tutoring policy on one simulator and store it, without running a full experiment.
+- **UC-05 Run cross-simulator experiment:** with one command, train the policies and evaluate them and the baselines on several simulators.
 - **UC-18 Select simulator and policy:** shared step (included by UC-14 and UC-05).
 - **UC-07 Replay session:** inspect a recorded session step by step.
 - **UC-06 View results:** see the cross-simulator results.
@@ -128,7 +129,7 @@
 | Goal | Estimate the parameters of Simulator A (BKT) or B (AFM/PFA) from data. |
 | Preconditions | The cleaned data set is available locally (ASSISTments; Eedi for multiple-choice guess/slip). |
 | Trigger | The actor starts a calibration. |
-| Main flow | 1. The actor selects the data and the model. 2. The system fits the parameters per skill. 3. The system evaluates the fit on students not used for fitting (student-level cross-validation: AUC, RMSE, log-loss). 4. The system checks that the values are plausible (guess and slip below 0.5, learning rate above 0). 5. The system saves the parameters and a report. |
+| Main flow | 1. The actor selects the data and the model. 2. The system fits the parameters per skill. 3. The system evaluates the fit on students not used for fitting (student-level split or cross-validation: AUC, log-loss, Brier score and calibration curves). 4. The system checks that the values are plausible (guess and slip below 0.5, learning rate above 0). 5. The system saves the parameters and a report. |
 | Alternative flows | 3a. The actor changes the number of restarts or the random seed and repeats. |
 | Error flows | 4a. A parameter is implausible: the report flags it and the value is not used. |
 | Postconditions | A parameter file and a calibration report exist. |
@@ -139,7 +140,7 @@
 | Field | Description |
 |---|---|
 | Actor | Teacher / Researcher |
-| Goal | Train one tutoring policy on one simulator and keep it for later evaluation. |
+| Goal | Train one tutoring policy on one simulator and keep it, without running a full cross-simulator experiment. |
 | Preconditions | The simulator parameters exist; an approved item-pool snapshot exists. |
 | Trigger | The actor starts a training run. |
 | Main flow | 1. The actor selects a simulator and a policy (UC-18). 2. The actor sets the random seeds and hyperparameters. 3. The system trains the policy (at least 10 seeds). 4. The system saves each trained policy with its configuration and the training curve. |
@@ -154,15 +155,15 @@
 | Field | Description |
 |---|---|
 | Actor | Teacher / Researcher |
-| Goal | Measure how saved policies and the three baselines perform on each simulator, including simulators they were not trained on. |
-| Preconditions | Saved policies exist (UC-14); an approved item-pool snapshot exists. |
-| Trigger | The actor starts an experiment. |
-| Main flow | 1. The actor selects the policies, baselines and test simulators (UC-18). 2. The actor selects the item-pool snapshot and the conditions (for example domain randomization or an ablation). 3. The system runs the sessions with the same student seeds for all policies. 4. The system stores the sessions and computes the normalized gain, the advantage and the transfer gap. |
-| Alternative flows | 2a. The actor starts the whole experiment with one command and a configuration file. |
-| Error flows | 3a. A session fails: the system records it and continues with the others. |
-| Postconditions | Stored sessions and result tables exist. |
+| Goal | Find out how policies trained on one simulator perform on other simulators, compared with the baselines. |
+| Preconditions | The simulators are calibrated; an approved item-pool snapshot exists. |
+| Trigger | The actor starts an experiment with one command and a configuration file. |
+| Main flow | 1. The actor writes a configuration file that specifies the training simulator, the test simulators, the policies (baselines, LinUCB, MaskablePPO), the seeds and the number of sessions per cell (UC-18). 2. The actor starts the experiment with one command. 3. The system trains each learning policy on the training simulator. 4. The system evaluates every policy on every test simulator against the baselines, with the same student seeds. 5. The system saves the logs together with the commit ID and the seeds. 6. The system computes the normalized gain, the advantage, the transfer gap and the worst case, with bootstrap confidence intervals, permutation or Wilcoxon tests, Holm correction and the Vargha-Delaney A12 effect size. |
+| Alternative flows | 1a. The actor adds domain randomization or an ablation condition to the configuration. 3a. The actor reuses policies saved earlier (UC-14) instead of training them again. |
+| Error flows | 1b. The configuration is invalid (for example the LLM student as training simulator): the system refuses to start. 4a. A session fails: the system records it and continues with the others. |
+| Postconditions | Stored sessions, saved policies and result tables exist; the run can be repeated from the configuration and seeds. |
 | Includes | UC-18 |
-| Requirements | FR-12, FR-23, FR-25, FR-26, FR-27 |
+| Requirements | FR-12, FR-23, FR-24, FR-25, FR-26, FR-27, FR-36 |
 
 ### UC-18 Select simulator and policy
 
@@ -201,7 +202,7 @@
 | Goal | See how policies compare across simulators. |
 | Preconditions | An experiment has finished (UC-05). |
 | Trigger | The actor opens the results. |
-| Main flow | 1. The system shows the cross-simulator table: advantage and transfer gap for each policy and simulator, with 95% confidence intervals and the worst case. 2. The system shows the number of sessions per cell. 3. The actor compares conditions. |
+| Main flow | 1. The system shows the cross-simulator table: advantage and transfer gap for each policy and simulator, with 95% confidence intervals and the worst case. 2. The system shows the number of sessions per cell, the number of steps and the action usage. 3. The actor filters the learning curves and compares conditions. |
 | Alternative flows | 3a. The actor opens the action-distribution and reward-hacking report. |
 | Error flows | 1a. Some cells are missing: the system marks them as not run. |
 | Postconditions | None (read only). |

@@ -1,0 +1,15 @@
+@startuml 04_administrator
+!include ../style.iuml
+title Administrator
+left to right direction
+
+actor "Administrator" as A
+
+rectangle "RL Fraction Tutor" {
+  usecase "UC-11\nManage users and roles" as UC11
+  usecase "UC-12\nConfigure system\nand rules" as UC12
+}
+
+A -- UC11
+A -- UC12
+@enduml

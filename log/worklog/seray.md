@@ -2,6 +2,21 @@
 
 En yeni kayıt en üstte.
 
+## 2026-12-02 — Use case'ler onaylı TÜBİTAK metniyle karşılaştırıldı
+
+- **Ne yapıldı:** 21 use case onaylı metnin 2.7 bölümü ve yöntemiyle karşılaştırıldı; eşleme tablosu `doc/diagrams/use-case/uyum_tubitak.md`.
+- **Düzeltmeler:** UC-02 karışık tanı testi ve zayıf beceriler; UC-08/13 soru, ipucu ve konu anlatımı ile madde alanları; UC-09 denetçinin üç kontrolü; UC-15 Brier ve kalibrasyon eğrisi; UC-05/06 istatistikler, öğrenme eğrileri, eylem kullanımı; UC-12 yalnızca kurallar ve sistem yapılandırması (veri seti ve yedekleme ifadeleri çıkarıldı).
+- **Türetilenler:** UC-14–17 ve UC-19–21, 2.7'de kullanıcı işlemi olarak sayılmıyor; metnin yönteminden ya da FR listesinden türetildi.
+- **Not:** Raporun 3.4 bölümü yöneticiye "item bank, datasets" yönetimi de veriyor; onaylı metinde bu yok.
+
+## 2026-12-02 — Use case'ler ortak raporla uyumlu hale getirildi; yönetici use case'leri eklendi
+
+- **Ne yapıldı:** UC-11 (kullanıcı ve rol yönetimi, raporun 5.2 Senaryo 5'ine göre) ve UC-12 (sistem yapılandırması ve kurallar, öneri) yazıldı; yönetici diyagramı eklendi (`04_administrator`). 21 use case'in tamamının tablosu var.
+- **Rapora göre düzeltmeler:** UC-05 artık tek komutla hem eğitiyor hem test ediyor (Senaryo 1); UC-14 deneyden bağımsız tek politika eğitimi. UC-08 ve UC-13 geçerli maddeleri *draft* kaydediyor, yazar onaya gönderince *pending* oluyor (Senaryo 3 ve onaylı metindeki durumlar). UC-10'daki *returned* durumu kaldırıldı; "düzeltme iste" maddeyi yorumla birlikte *draft*'a döndürüyor.
+- **Raporda güncellenmesi gerekenler:** 5.1'deki "UC-01–UC-11" ifadesi "UC-01–UC-21" olmalı; 5.2 rol maddelerine yeni use case'ler eklenmeli; Figure 5.1'e diyagramlar, Appendix B'ye tablolar girmeli. Rapora henüz bir şey eklenmedi.
+- **Dal:** `seray/use-case-duzeltmeleri` (yerel; commit ve PR bekliyor).
+- **Kimi etkiliyor:** İrem (izlenebilirlik: UC-12, UC-16–21), Elifnaz (UC-08–10 akışları).
+
 ## 2026-11-28 — Use case belgesi: öğrenci
 
 - **Ne yapıldı:** `doc/diagrams/use-case/01_student.puml` (diyagram) ve `student_use_cases.md` yazıldı. UC-01–UC-04, v2 belgesindeki senaryolardan İngilizceye çevrilip ortak tablo biçimine getirildi. v4'te numarasız olan iki ortak alt use case numaralandı: UC-20 (cevabı değerlendirme ve gözlemi güncelleme, UC-03 içerir) ve UC-21 (kısa cevabı puanlama ve yanılgı eşleme, UC-02 ve UC-04 içerir).

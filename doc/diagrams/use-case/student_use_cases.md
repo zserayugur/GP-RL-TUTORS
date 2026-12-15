@@ -36,10 +36,10 @@
 | Field | Description |
 |---|---|
 | Actor | Student |
-| Goal | Find out in which skills the student has difficulty before teaching starts. |
+| Goal | Identify the student's weak skills with a mixed diagnostic test before teaching starts. |
 | Preconditions | UC-01 is completed. The test pool has short-answer questions for the chosen skills. |
 | Trigger | The pre-test starts after UC-01. |
-| Main flow | 1. The system picks 2 short-answer questions per skill in scope from the test pool (12 questions if all fractions are chosen). 2. The student types an answer to each question. 3. The system scores each answer (UC-21). 4. The system saves the pre-test result per skill and summarizes it for the student. |
+| Main flow | 1. The system builds a mixed diagnostic test with 2 short-answer questions per skill in scope from the test pool (12 questions if all fractions are chosen). 2. The student types an answer to each question. 3. The system scores each answer (UC-21). 4. The system saves the pre-test result per skill, marks the weak skills and summarizes them for the student. |
 | Alternative flows | 2a. If the student leaves an answer empty, it counts as wrong. |
 | Error flows | 3a. If an answer cannot be parsed (for example, text), the system asks the student to enter it again. |
 | Postconditions | The pre-test result is ready to be given to the tutor as part of the observation. Test questions do not teach and give no feedback. |
