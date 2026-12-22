@@ -18,8 +18,10 @@ from src.core.fraction_tutor_env import (
 class FakeStudentModel:
     """Deterministic stand-in for Simulator A/B/C used only in tests."""
 
-    def __init__(self, always_correct: bool = True):
+    def __init__(self, always_correct: bool = True, test_score: float = 0.5):
         self.always_correct = always_correct
+        self.test_score = test_score
+        self.taught: list[tuple[int, str]] = []  # records teach() calls, for assertions
 
     def reset(self, seed=None) -> HiddenState:
         return HiddenState(
@@ -32,6 +34,12 @@ class FakeStudentModel:
     def answer(self, skill: int, action_name: str):
         correct = self.always_correct
         return correct, None if correct else 1
+
+    def teach(self, skill: int, action_name: str) -> None:
+        self.taught.append((skill, action_name))
+
+    def expected_test_score(self, skills: list[int] | None = None) -> float:
+        return self.test_score
 
 
 def make_env(**kwargs) -> FractionTutorEnv:
@@ -312,4 +320,61 @@ def test_steps_since_last_exercise_is_per_skill():
     block = obs[offset : offset + NUM_SKILLS]
     assert block[0] == pytest.approx(1 / env.max_steps)  # one step since S1 was exercised
     assert block[1] == pytest.approx(2 / env.max_steps)  # S2 never exercised, aged 2 steps
+
+
+# -- Reward must reflect a real gain, and teaching actions must teach ----
+# (bug found by Seray, 24 Kasim: post-test was never computed so gain was
+# always ~0, and hint/worked_example/short_lecture never reached the student
+# model so they taught nothing.)
+
+
+def test_teaching_actions_reach_the_student_model():
+    model = FakeStudentModel()
+    env = FractionTutorEnv(student_model=model)
+    env.reset(seed=0)
+    env.step(2)  # S1 (skill 0), hint
+    assert (0, "hint") in model.taught
+
+
+def test_exercise_actions_do_not_call_teach():
+    model = FakeStudentModel()
+    env = FractionTutorEnv(student_model=model)
+    env.reset(seed=0)
+    env.step(0)  # S1 easy_question
+    assert model.taught == []
+
+
+def test_pretest_is_computed_from_simulator_when_not_overridden():
+    model = FakeStudentModel(test_score=0.42)
+    env = FractionTutorEnv(student_model=model)
+    env.reset(seed=0)
+    assert np.allclose(env.pretest_scores, 0.42)
+
+
+def test_expected_test_score_called_at_reset_and_at_termination():
+    model = FakeStudentModel(test_score=0.3)
+    model.calls = 0
+    original = model.expected_test_score
+    model.expected_test_score = lambda skills=None: (setattr(model, "calls", model.calls + 1) or original(skills))
+    env = FractionTutorEnv(student_model=model)
+    env.reset(seed=0)
+    assert model.calls == NUM_SKILLS  # once per skill, for the per-skill pretest block
+    for _ in range(MIN_STEPS_BEFORE_FINISH):
+        env.step(0)
+    env.step(FINISH_ACTION)
+    assert model.calls == NUM_SKILLS + 1  # +1 at termination, for the post-test
+    assert env._post_test_score is not None
+
+
+def test_gain_is_nonzero_when_post_test_differs_from_pretest():
+    model = FakeStudentModel(test_score=0.2)
+    env = FractionTutorEnv(student_model=model)
+    env.reset(seed=0)
+    model.test_score = 0.8  # simulate learning: post-test will score higher
+    for _ in range(MIN_STEPS_BEFORE_FINISH):
+        env.step(0)
+    obs, reward, terminated, truncated, info = env.step(FINISH_ACTION)
+    assert terminated is True
+    # g_norm = (0.8 - 0.2) / (1 - 0.2) = 0.75, minus a small cost penalty
+    assert reward == pytest.approx(0.75, abs=0.01)
 

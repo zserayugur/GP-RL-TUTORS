@@ -104,7 +104,7 @@ v4'te kabul edilmiştir (FR-38, FR-39); NFR-13 hâlâ öneri durumunda.
 | FR-19 | Eylem uzayı Discrete(37) | RQ1, H5 | 7.1, 6.4* | UC-03 | 1–2 |
 | FR-20 | Eylem maskesi — **uygulandı** (ön koşul eşiği 0,6; yanılgı geri bildirimi; tekrarlayan konu anlatımı) | RQ1 | 7.1 | UC-03 | 1 |
 | FR-21 | Gözlem vektörü (143 boyut = Karar Dokümanı'nın 117'si + Elifnaz'ın formal tanımını bekleyen 26 rezerve) — **düzeltme (25 Kasım):** "son eylem" artık gözlemde (bkz. Seray'ın bulduğu eksiklik); **ayrıca düzeltme (28 Kasım):** ön test, son N cevap, eylem sayaçları, son alıştırma adımı blokları yanlışlıkla global/basitleştirilmiş kodlanmıştı — Karar Dokümanı'nın beceri-bazlı tasarımına göre yeniden yazıldı | RQ1, RQ2 | 7.1 | UC-02, UC-03 | 1 |
-| FR-22 | Ödül (beklenen kazanç − maliyet) **— onaylandı (hoca, 24 Kasım)** | RQ1 | 7.1, 8.4* | — | 1 |
+| FR-22 | Ödül (beklenen kazanç − maliyet) **— onaylandı (hoca, 24 Kasım); kritik hata düzeltildi (28 Kasım, Seray bulmuş):** son test hiç hesaplanmıyordu (kazanç hep ~0 çıkıyordu) ve öğretim eylemleri (ipucu, çözümlü örnek, konu anlatımı) simülatöre hiç iletilmiyordu. `expected_test_score()` ve `teach()` artık bağlı | RQ1 | 7.1, 8.4* | — | 1 |
 | FR-33 | Oturum adım kaydı | RQ1 (analiz) | 7.3*, 9.1* | UC-03, UC-07 | 1 |
 | FR-34 | Politika tarafı BKT izleyicisi — **uygulandı**: `src/core/bkt_tracker.py`, yalnızca gözlenen cevaplardan hesaplıyor (simülatör içi duruma erişmiyor); L0/T/G/S değerleri WBS 6.1 (Seray, pyBKT) tamamlanana kadar yer tutucu | RQ1, RQ2 | 7.1* (6.1 param.) | UC-03 | 1 |
 | FR-38 | Oturum bitişi: "bitir" veya H adım → son test. **Kabul edildi, H = 60** (ekip kararı, 18 Kasım) | RQ1 | 7.1 | UC-03, UC-04 | 1 |

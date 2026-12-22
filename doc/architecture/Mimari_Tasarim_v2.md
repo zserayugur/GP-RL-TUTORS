@@ -1,9 +1,19 @@
-# Sistem Mimarisi ve Ödünleşimler (WBS 4.3) — v6
+# Sistem Mimarisi ve Ödünleşimler (WBS 4.3) — v7
 
-*Do RL Tutors Generalize? · Hazırlayan: İrem · v6, 28 Kasım 2026 · Temel: İzlenebilirlik/Mimari taslağı v3 (18 Kasım),
+*Do RL Tutors Generalize? · Hazırlayan: İrem · v7, 28 Kasım 2026 · Temel: İzlenebilirlik/Mimari taslağı v3 (18 Kasım),
 onaylı TÜBİTAK metni (Şekil 1), Karar Dokümanı (Gözlem/Eylem/Ödül), Seray'ın Beceri Grafiği ve Use Case belgesi v2,
 24 Kasım danışman görüşmesi (FR-22 onayı), Seray'ın 25 Kasım'da bulduğu "son eylem" eksikliği,
-25 Kasım açık-nokta gözden geçirmesi, 28 Kasım gözlem blok yapısı düzeltmesi.*
+25 Kasım açık-nokta gözden geçirmesi, 28 Kasım gözlem blok yapısı düzeltmesi, 28 Kasım ödül hesabı düzeltmesi.*
+
+## v6 → v7 değişikliği: ödül hesabındaki kritik hata düzeltildi (Seray bulmuş)
+
+Katman 3'teki ödül (R = g_norm − Σc(a)) hiçbir zaman gerçek bir kazanç üretmiyordu: son test puanı hesaplanmıyor,
+ön testle aynı kabul ediliyordu (kazanç her zaman ~0), ve öğretim eylemleri (ipucu, çözümlü örnek, konu anlatımı)
+`student_model`'e hiç iletilmiyordu (öğrenciye bir şey öğretmiyordu). Bu yüzden baseline'lar karşılaştırılamaz,
+PPO da öğretmeyi değil oturumu erken bitirmeyi öğrenirdi. Düzeltildi: `reset()`'te ön test, `student_model.
+expected_test_score()` ile beceri başına hesaplanıyor; oturum bitiminde aynı fonksiyon son test için tekrar
+çağrılıyor; her öğretim eylemi `student_model.teach()`'e iletiliyor. 7 yeni test eklendi, gerçek Simülatör A ile
+canlı doğrulandı (60 adımlık bir oturumda pozitif net ödül gözlendi).
 
 ## v5 → v6 değişikliği: gözlem blokları beceri-bazlı tasarıma göre düzeltildi
 

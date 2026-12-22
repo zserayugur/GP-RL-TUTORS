@@ -17,6 +17,15 @@ A (BKT), B (AFM/PFA) and C (LLM student) can plug into the same env. The exact
 143-dim feature layout is reserved/padded where it depends on Elifnaz's formal
 RL definition (last-answer window N, misconception taxonomy size); those blocks
 are clearly marked below and sized dynamically so OBS_DIM stays fixed at 143.
+
+Fix (28 Kasim, bug found by Seray): the reward is the student's gain
+(post-test - pre-test, normalised) minus action cost (FR-22). The post-test
+score was never actually computed (defaulted to equal the pre-test, so gain
+was always ~0), and the three teaching actions (hint, worked_example,
+short_lecture) were never forwarded to the simulator, so they taught nothing.
+Both are now wired through StudentModel.expected_test_score() (pre at
+reset(), post at termination) and StudentModel.teach() (every non-exercise,
+non-finish action).
 """
 from __future__ import annotations
 
@@ -96,6 +105,18 @@ class StudentModel(Protocol):
         """Returns (is_correct, misconception_class_or_None)."""
         ...
 
+    def teach(self, skill: int, action_name: str) -> None:
+        """Apply a non-exercise action (hint/worked_example/short_lecture/
+        misconception_feedback) to the hidden state. Without this call these
+        actions have no effect and the student never actually learns from them."""
+        ...
+
+    def expected_test_score(self, skills: list[int] | None = None) -> float:
+        """Expected share of correct test items from the hidden state
+        (privileged, FR-22); does not change the hidden state (FR-17). Used
+        for both the pre-test (at reset) and the post-test (at termination)."""
+        ...
+
 
 class FractionTutorEnv(Env):
     """RL environment for selecting the next tutoring action across 6 fraction skills."""
@@ -105,7 +126,7 @@ class FractionTutorEnv(Env):
     def __init__(
         self,
         student_model: StudentModel,
-        pretest_scores: np.ndarray | list[float] | float = 0.0,
+        pretest_scores: np.ndarray | list[float] | float | None = None,
         max_steps: int = MAX_STEPS_H,
         min_steps_before_finish: int = MIN_STEPS_BEFORE_FINISH,
         last_n_answers: int = LAST_N_ANSWERS_DEFAULT,
@@ -115,13 +136,20 @@ class FractionTutorEnv(Env):
         super().__init__()
         self.student_model = student_model
         # Per-skill pre-test accuracy (Karar Dokumani: "Pre-test score", 6 dims).
+        # None (default) -> computed fresh from student_model.expected_test_score()
+        # at every reset() (FR-22, privileged training). Pass an explicit value
+        # only to override with a real/sampled pre-test (e.g. evaluation harness).
         # A single float is broadcast to all 6 skills for convenience.
-        if np.isscalar(pretest_scores):
-            self.pretest_scores = np.full(NUM_SKILLS, float(pretest_scores), dtype=np.float32)
+        self._pretest_scores_override: np.ndarray | None
+        if pretest_scores is None:
+            self._pretest_scores_override = None
+        elif np.isscalar(pretest_scores):
+            self._pretest_scores_override = np.full(NUM_SKILLS, float(pretest_scores), dtype=np.float32)
         else:
-            self.pretest_scores = np.asarray(pretest_scores, dtype=np.float32)
-            if self.pretest_scores.shape != (NUM_SKILLS,):
+            self._pretest_scores_override = np.asarray(pretest_scores, dtype=np.float32)
+            if self._pretest_scores_override.shape != (NUM_SKILLS,):
                 raise ValueError(f"pretest_scores must have shape ({NUM_SKILLS},)")
+        self.pretest_scores = np.zeros(NUM_SKILLS, dtype=np.float32)  # set properly in reset()
         self.max_steps = max_steps
         self.min_steps_before_finish = min_steps_before_finish
         self.last_n_answers = last_n_answers
@@ -159,6 +187,17 @@ class FractionTutorEnv(Env):
         super().reset(seed=seed)
         self._hidden = self.student_model.reset(seed=seed)
         self._bkt_tracker.reset()
+        # Pre-test (FR-22, privileged training): expected score from the fresh
+        # hidden state, computed per skill. Bug found by Seray (24 Kasim): this
+        # was never actually called, so gain was always ~0. Overridable via
+        # the constructor for a real/sampled pre-test (evaluation harness).
+        if self._pretest_scores_override is not None:
+            self.pretest_scores = self._pretest_scores_override.copy()
+        else:
+            self.pretest_scores = np.array(
+                [self.student_model.expected_test_score(skills=[k]) for k in range(NUM_SKILLS)],
+                dtype=np.float32,
+            )
         self._step_count = 0
         self._correct_counts[:] = 0
         self._incorrect_counts[:] = 0
@@ -213,6 +252,12 @@ class FractionTutorEnv(Env):
                 self._skill_answer_history[skill].append(is_correct)
                 if len(self._skill_answer_history[skill]) > self.last_n_answers:
                     self._skill_answer_history[skill].pop(0)
+            else:
+                # Teaching action (hint, worked example, short lecture,
+                # misconception feedback): must actually reach the student
+                # model, or it teaches nothing and the session can never
+                # produce a learning gain (bug found by Seray, 24 Kasim).
+                self.student_model.teach(skill, action_name)
 
             self._last_action_name = action_name
             self._last_action_skill = skill
@@ -223,6 +268,10 @@ class FractionTutorEnv(Env):
 
         reward = 0.0
         if terminated:
+            # Post-test: same expected-value computation as the pre-test
+            # (FR-22, privileged training). Previously this was never set, so
+            # post == pre and g_norm was always 0 (bug found by Seray, 24 Kasim).
+            self._post_test_score = self.student_model.expected_test_score()
             reward = self._terminal_reward() - cost * LAMBDA_COST
         else:
             reward = -cost * LAMBDA_COST
@@ -379,13 +428,13 @@ class FractionTutorEnv(Env):
         return skill, ACTION_NAMES[action_idx]
 
     def _terminal_reward(self) -> float:
-        # Main reward: g_norm = (post - pre) / (1 - pre), evaluated from the
-        # student model's (expected, during training, or sampled, during eval)
-        # pre/post test score. Sampled short-answer post-test wiring belongs to
-        # the simulator / evaluation harness, not this env skeleton. pre/post
-        # are scalar averages over skills (onayli metin Yontem 2.1: E(s) =
-        # (1/K) * sum_k P(dogru | gizli durum, beceri k)), separate from the
-        # per-skill pretest_scores block in the observation.
+        # Main reward: g_norm = (post - pre) / (1 - pre). pre/post are scalar
+        # averages over skills (onayli metin Yontem 2.1: E(s) = (1/K) * sum_k
+        # P(dogru | gizli durum, beceri k)), separate from the per-skill
+        # pretest_scores block in the observation. Both come from
+        # student_model.expected_test_score() - pre at reset(), post at
+        # termination in step() - so this is never a no-op gain (bug found by
+        # Seray, 24 Kasim: post was never actually computed before).
         pre = float(self.pretest_scores.mean())
         post = self._post_test_score if self._post_test_score is not None else pre
         if pre >= 1.0:
