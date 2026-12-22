@@ -144,14 +144,42 @@ def test_works_inside_env():
     assert set(ACTION_NAMES) >= {"hint", "worked_example"}
 
 
-def test_worked_example_is_not_dominated_by_hint():
-    """Seray's finding (28 Kasim): hint and worked_example had equal teaching
-    multipliers (1.0) while worked_example costs more (1.5 vs 1.0) - so it
-    taught no more than the cheaper hint and a rational tutor would never
-    pick it. Its effect-per-cost ratio must now be strictly better."""
-    hint_value_per_cost = DEFAULT_ACTION_EFFECTS["hint"] / ACTION_COST["hint"]
-    worked_example_value_per_cost = DEFAULT_ACTION_EFFECTS["worked_example"] / ACTION_COST["worked_example"]
-    assert worked_example_value_per_cost > hint_value_per_cost
+def test_worked_example_training_default_stays_neutral_at_1x():
+    """H5 (wrong-assumption test, GP1 work plan) needs training at the neutral
+    1x multiplier for every teaching action, with mismatch only introduced at
+    test time (0.5x/2x). Hard-coding worked_example higher than hint at
+    training time (tried briefly, reverted - Seray's correction) would both
+    break H5 and bake in a number [51] only supports directionally, not as an
+    exact value. At 1.0, worked_example (cost 1.5) teaching no more than hint
+    (cost 1.0) is an intended, reportable finding - not something to "fix" by
+    changing the training default."""
+    assert DEFAULT_ACTION_EFFECTS["hint"] == 1.0
+    assert DEFAULT_ACTION_EFFECTS["worked_example"] == 1.0
+    assert ACTION_COST["worked_example"] > ACTION_COST["hint"]
+
+
+def test_worked_example_multiplier_is_adjustable_for_sensitivity_sweep():
+    """The planned sweep (0.5 / 1.0 / 2.0, reported separately) must actually
+    change teaching strength, via the `action_effects` override."""
+    low = SimulatorA(profile="base", action_effects={"worked_example": 0.5})
+    high = SimulatorA(profile="base", action_effects={"worked_example": 2.0})
+    low.reset(seed=1)
+    high.reset(seed=1)
+    low._learned[:] = 0.0
+    high._learned[:] = 0.0
+    trials = 150
+    low_learned_count = 0
+    high_learned_count = 0
+    for i in range(trials):
+        low._learned[:] = 0.0
+        high._learned[:] = 0.0
+        low._rng = np.random.default_rng(i)
+        high._rng = np.random.default_rng(i)
+        low.teach(4, "worked_example")
+        high.teach(4, "worked_example")
+        low_learned_count += int(low._learned[4])
+        high_learned_count += int(high._learned[4])
+    assert high_learned_count > low_learned_count
 
 
 def test_make_env_uses_fitted_params_not_the_generic_placeholder():
