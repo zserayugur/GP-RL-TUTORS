@@ -114,7 +114,7 @@ v4'te kabul edilmiştir (FR-38, FR-39); NFR-13 hâlâ öneri durumunda.
 | ID | Gereksinim (kısa) | RQ / H | WBS | UC | Dönem |
 |---|---|---|---|---|---|
 | FR-23 | Baseline politikalar (3); ayrıcalıklı öğretmen (kâhin) **baseline değil**, yalnızca üst sınır referansı — Adv formülüne girmez (**ekip kararı, 25 Kasım**) | RQ1, H1 | 7.2 | UC-05 | 1 |
-| FR-24 | LinUCB ve MaskablePPO; **kabul kriteri: eğitim simülatörleri BKT, PFA ve BKT-PFA karışımını kapsar** | RQ1, H1 | 8.1, 8.2 | UC-05 | 1 |
+| FR-24 | LinUCB ve MaskablePPO; **kabul kriteri: eğitim simülatörleri BKT, PFA ve BKT-PFA karışımını kapsar** — MaskablePPO tarafı (8.2) **ilk eğitim geçişi uygulandı (22 Aralık)**: `src/training/train_ppo.py`, Simülatör A + ActionMasker; maskenin eğitim sırasında gerçekten uygulandığı `get_action_masks()` ile doğrulandı. LinUCB (8.1) henüz yok (Seray'ın işi) | RQ1, H1 | 8.1, 8.2 | UC-05 | 1 |
 | FR-25 | Tek komutla deney (yapılandırma + tohum) | RQ1–RQ3 | 7.3, 8.3 | UC-05 | 1 |
 | FR-26 | Çapraz simülatör matrisi, transfer açığı | RQ2, H2 | D2-13* | UC-05, UC-06 | 2 |
 | FR-27 | Domain randomization ve ablasyonlar; **kabul kriteri: BKT-PFA karışımını da kapsar** | RQ3, H3, H5 | 8.4, 6.4 · DR: D2-13* | UC-05, UC-06 | 1–2 |
@@ -137,7 +137,7 @@ v4'te kabul edilmiştir (FR-38, FR-39); NFR-13 hâlâ öneri durumunda.
 
 | ID | Gereksinim | İlgili FR | WBS | Doğrulama |
 |---|---|---|---|---|
-| NFR-01 | Tekrarlanabilirlik | FR-25, FR-33 | 7.3 | Aynı deney iki kez çalıştırılır |
+| NFR-01 | Tekrarlanabilirlik — **uygulandı (22 Aralık)**: `gymnasium.utils.env_checker.check_env` maske-farkında örneklemeyle geçiyor; aynı tohumla tam oturum (eylemler, ödüller, gözlemler) birebir tekrarlanıyor; bağımlılıklar sabit sürüme kilitlendi (`requirements.txt`) | FR-25, FR-33 | 7.3 | Aynı deney iki kez çalıştırılır — `tests/test_env_checker.py` |
 | NFR-02 | Bilgi sızıntısı yok | FR-21, FR-22, FR-34 | 7.1, 7.3 | Gözlem birim testi — **uygulandı**: `tests/test_fraction_tutor_env.py` (11 test, hepsi geçiyor) |
 | NFR-03 | Test kapsamı ≥ %70 | — | 7.3 | Kapsam raporu |
 | NFR-04 | Performans (100 bin adım < 30 dk) | FR-24 | 8.2 | İlk PPO denemesinde ölçüm |

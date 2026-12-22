@@ -1,0 +1,78 @@
+"""WBS 8.2: first MaskablePPO training pass against Simulator A.
+
+Wires FractionTutorEnv (via simulator_a_bkt.make_env) into sb3-contrib's
+MaskablePPO using the standard ActionMasker wrapper, so invalid actions
+(prerequisite not met, no outstanding wrong answer, repeated lecture) are
+masked out during both rollout collection and action selection - the env
+itself still raises if a masked action is ever passed to step() directly
+(see fraction_tutor_env.action_masks docstring), which is why every action
+here goes through the mask-aware policy, never env.action_space.sample().
+
+This is a first pass, not the full RQ1 experiment harness (FR-25: single
+command + config + seed sweep is WBS 7.3/8.3, broader team scope). Usage:
+
+    python -m src.training.train_ppo --timesteps 20000 --seed 0 --out models/checkpoints/ppo_sim_a.zip
+"""
+from __future__ import annotations
+
+import argparse
+
+from sb3_contrib import MaskablePPO
+from sb3_contrib.common.wrappers import ActionMasker
+from stable_baselines3.common.monitor import Monitor
+
+from ..core.simulator_a_bkt import make_env
+
+
+def _mask_fn(env):
+    return env.action_masks()
+
+
+def build_env(profile: str | None = None):
+    """Simulator A, action-masked and wrapped for episode-stat logging (Monitor)."""
+    env = make_env(profile=profile)
+    env = ActionMasker(env, _mask_fn)
+    return Monitor(env)
+
+
+def train(
+    total_timesteps: int,
+    seed: int = 0,
+    n_steps: int = 2048,
+    batch_size: int = 64,
+    out_path: str | None = None,
+) -> MaskablePPO:
+    env = build_env()
+    model = MaskablePPO(
+        "MlpPolicy",
+        env,
+        n_steps=n_steps,
+        batch_size=batch_size,
+        seed=seed,
+        verbose=1,
+    )
+    model.learn(total_timesteps=total_timesteps)
+    if out_path:
+        model.save(out_path)
+    return model
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--timesteps", type=int, default=20_000)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--n-steps", type=int, default=2048)
+    parser.add_argument("--batch-size", type=int, default=64)
+    parser.add_argument("--out", type=str, default=None, help="Path to save the trained model (.zip)")
+    args = parser.parse_args()
+    train(
+        total_timesteps=args.timesteps,
+        seed=args.seed,
+        n_steps=args.n_steps,
+        batch_size=args.batch_size,
+        out_path=args.out,
+    )
+
+
+if __name__ == "__main__":
+    main()

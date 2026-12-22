@@ -160,8 +160,12 @@ class FractionTutorEnv(Env):
         self._bkt_tracker = BKTTracker(NUM_SKILLS, bkt_params)
 
         self.action_space = spaces.Discrete(NUM_ACTIONS)
+        # Every block is a probability, a ratio bounded by the current step
+        # count, a one-hot flag, or zero padding - all genuinely in [0, 1].
+        # Was -inf/inf (gymnasium's check_env flags that as "probably too
+        # low/high"; 22 Aralik fix, WBS 7.3 environment-checker pass).
         self.observation_space = spaces.Box(
-            low=-np.inf, high=np.inf, shape=(OBS_DIM,), dtype=np.float32
+            low=0.0, high=1.0, shape=(OBS_DIM,), dtype=np.float32
         )
 
         self._hidden: HiddenState | None = None

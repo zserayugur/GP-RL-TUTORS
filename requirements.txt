@@ -1,7 +1,9 @@
-gymnasium>=0.29
-numpy>=1.26
-pytest>=8.0
+# Pinned to exact versions (NFR-01 / WBS 7.3: reproducibility). Bump deliberately,
+# re-run the full test suite, and note the bump in the worklog - don't let these drift.
+gymnasium==1.4.0
+numpy==2.5.5
+pytest==9.2.0
 
-# Needed once LinUCB / MaskablePPO baselines are implemented (not required for the env skeleton):
-# stable-baselines3>=2.3
-# sb3-contrib>=2.3
+# MaskablePPO (WBS 8.2). Pulls in torch - large download, first install is slow.
+stable-baselines3==2.9.2
+sb3-contrib==2.9.2
