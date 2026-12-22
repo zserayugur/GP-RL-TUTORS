@@ -437,3 +437,25 @@ def test_sampled_mode_uses_sampled_test_score_for_reward_too():
     assert env._pretest_score_for_reward == pytest.approx(0.9)
     assert np.allclose(env.pretest_scores, 0.9)  # observation: same source, same value here
 
+
+def test_sampled_mode_reuses_the_observations_pretest_draw_not_a_fresh_one():
+    """Seray's finding (23 Aralik): with reward_mode="sampled", the reward's
+    pre-test must be THE SAME draw already shown in the observation, not an
+    independent second sample - a real student only sits one pre-test, they
+    don't get two different scores for it."""
+
+    class VaryingSampledModel(FakeStudentModel):
+        def __init__(self):
+            super().__init__()
+            self.sampled_calls = 0
+
+        def sampled_test_score(self, items_per_skill=2, skills=None):
+            self.sampled_calls += 1
+            return 0.1 * self.sampled_calls  # a different value every call
+
+    model = VaryingSampledModel()
+    env = FractionTutorEnv(student_model=model, reward_mode="sampled")
+    env.reset(seed=0)
+    assert model.sampled_calls == NUM_SKILLS  # only the 6 per-skill observation calls
+    assert env._pretest_score_for_reward == pytest.approx(env.pretest_scores.mean())
+

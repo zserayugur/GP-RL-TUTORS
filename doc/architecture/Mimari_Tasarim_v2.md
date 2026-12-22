@@ -1,10 +1,17 @@
-# Sistem Mimarisi ve Ödünleşimler (WBS 4.3) — v9
+# Sistem Mimarisi ve Ödünleşimler (WBS 4.3) — v10
 
-*Do RL Tutors Generalize? · Hazırlayan: İrem · v9, 23 Aralık 2026 · Temel: İzlenebilirlik/Mimari taslağı v3 (18 Kasım),
+*Do RL Tutors Generalize? · Hazırlayan: İrem · v10, 23 Aralık 2026 · Temel: İzlenebilirlik/Mimari taslağı v3 (18 Kasım),
 onaylı TÜBİTAK metni (Şekil 1), Karar Dokümanı (Gözlem/Eylem/Ödül), Seray'ın Beceri Grafiği ve Use Case belgesi v2,
 24 Kasım danışman görüşmesi (FR-22 onayı), Seray'ın 25 Kasım'da bulduğu "son eylem" eksikliği,
 25 Kasım açık-nokta gözden geçirmesi, 28 Kasım gözlem blok yapısı düzeltmesi, 28 Kasım ödül hesabı düzeltmesi,
-23 Aralık gözlemdeki bilgi sızıntısı düzeltmesi (Seray bulmuş, NFR-02), 23 Aralık gamma düzeltmesi.*
+23 Aralık gözlemdeki bilgi sızıntısı düzeltmesi (Seray bulmuş, NFR-02), 23 Aralık gamma düzeltmesi,
+23 Aralık örnek tutarlılığı düzeltmesi (Seray bulmuş).*
+
+## v9 → v10 değişikliği: örnek tutarlılığı düzeltildi (Seray bulmuş)
+
+`reward_mode="sampled"` iken gözlemdeki ön test ile ödüldeki ön testin ayrı ayrı örneklendiği fark edildi —
+aynı öğrenciye iki farklı (bağımsız örneklenmiş) ön test puanı veriliyordu. Düzeltildi: bu modda ödülün ön
+test referansı artık gözlemde zaten çekilmiş tek örneklemi kullanıyor, ikinci bir örnekleme yapmıyor.
 
 ## v8 → v9 değişikliği: PPO gamma'sı 0,999'a çekildi (Seray'ın önerisi)
 
