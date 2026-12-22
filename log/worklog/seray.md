@@ -2,6 +2,16 @@
 
 En yeni kayıt en üstte.
 
+## 2026-12-23 — LinUCB yeni ön teste geçti, tutorlar kapalı eylemlere hazır (WBS 7.2, 8.1)
+
+- **Ne yapıldı:**
+  - `run_linucb.py` içindeki geçici ön test örneklemesi (`SampledPretest`, `--pretest`) kaldırıldı. PR #16'dan sonra ortam zaten örneklenmiş ön test verdiği için iki kez örnekleniyordu (İrem fark etti).
+  - Kural tabanlı tutor, maskeli yardım adımını atlıyor: konu anlatımı kapalıysa üçüncü yanlışta da çözümlü örnek veriyor.
+- **Sonuç / dosyalar:** `src/core/run_linucb.py`, `src/core/baseline_tutors.py`, `tests/test_linucb_tutor.py`, `tests/test_baseline_tutors.py`. Birleşik kodda 290 test geçti.
+- **Kararlar / açık noktalar:** 22 Aralık'taki baseline, LinUCB ve K0–K3 sayıları eski ortamla alındı, rapora konmayacak. Kontrol koşusunda (anlatım ve geri bildirim yerel denemede kapalı) sıralama değişmedi. Kesin sonuçlar maske main'e girince alınacak.
+- **Kimi etkiliyor:** İrem: konu anlatımı ve yanılgı geri bildirimi artık ortamda maskelenebilir. Maske gelince `tests/test_fraction_tutor_env.py` içinde bu iki eylemi doğrudan kullanan 3 test uyarlanmalı.
+- **Sıradaki adım:** Maske main'e girince bütün sonuçları yeniden almak.
+
 ## 2026-12-22 — LinUCB tutor (WBS 8.1)
 
 - **Ne yapıldı:** LinUCB yazıldı (Li ve ark. 2010 [31], eylem başına ayrı doğrusal model). Her adımda yalnız gözleme ve maskeye bakıp o adım için en kazançlı eylemi seçer, oturumun kalanını düşünmez. Eğitim, kaydetme/yükleme ve karşılaştırma betiği hazır.

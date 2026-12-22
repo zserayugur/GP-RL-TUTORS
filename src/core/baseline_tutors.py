@@ -123,7 +123,8 @@ class RuleBasedTutor:
     1. Work on the first allowed skill (S1..S6) with estimate < 0.95.
     2. After a wrong answer, help once, then ask again: misconception feedback
        if it is available, otherwise hint -> worked example -> short lecture as
-       wrong answers in a row increase.
+       wrong answers in a row increase. A masked step of this ladder is skipped,
+       so with the short lecture masked it stays at the worked example.
     3. Otherwise ask: easy question below 0.80, hard question above.
     4. When every skill is at 0.95, finish.
     """
@@ -158,7 +159,9 @@ class RuleBasedTutor:
             feedback = action_id(skill, "misconception_feedback")
             if action_mask[feedback]:
                 return feedback
-            return action_id(skill, HELP_LADDER[min(wrong_in_a_row, len(HELP_LADDER)) - 1])
+            ladder = [h for h in (action_id(skill, name) for name in HELP_LADDER) if action_mask[h]]
+            if ladder:
+                return ladder[min(wrong_in_a_row, len(ladder)) - 1]
 
         hard = mastery[skill] >= self.hard_question_threshold
         return action_id(skill, "hard_question" if hard else "easy_question")
