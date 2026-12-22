@@ -1,10 +1,17 @@
-# Sistem Mimarisi ve Ödünleşimler (WBS 4.3) — v8
+# Sistem Mimarisi ve Ödünleşimler (WBS 4.3) — v9
 
-*Do RL Tutors Generalize? · Hazırlayan: İrem · v8, 23 Aralık 2026 · Temel: İzlenebilirlik/Mimari taslağı v3 (18 Kasım),
+*Do RL Tutors Generalize? · Hazırlayan: İrem · v9, 23 Aralık 2026 · Temel: İzlenebilirlik/Mimari taslağı v3 (18 Kasım),
 onaylı TÜBİTAK metni (Şekil 1), Karar Dokümanı (Gözlem/Eylem/Ödül), Seray'ın Beceri Grafiği ve Use Case belgesi v2,
 24 Kasım danışman görüşmesi (FR-22 onayı), Seray'ın 25 Kasım'da bulduğu "son eylem" eksikliği,
 25 Kasım açık-nokta gözden geçirmesi, 28 Kasım gözlem blok yapısı düzeltmesi, 28 Kasım ödül hesabı düzeltmesi,
-23 Aralık gözlemdeki bilgi sızıntısı düzeltmesi (Seray bulmuş, NFR-02).*
+23 Aralık gözlemdeki bilgi sızıntısı düzeltmesi (Seray bulmuş, NFR-02), 23 Aralık gamma düzeltmesi.*
+
+## v8 → v9 değişikliği: PPO gamma'sı 0,999'a çekildi (Seray'ın önerisi)
+
+Ödül yalnızca oturum sonunda geliyor (FR-22); H=60 ile SB3'ün varsayılan gamma'sı (0,99) ilk eylemin
+katkısını ödüle ulaşana kadar ~%55'e kadar söndürüyordu (0,99⁶⁰≈0,55). 0,999 ile bu ~%94'te kalıyor
+(0,999⁶⁰≈0,94), yani kredi ataması (credit assignment) oturumun başındaki eylemlere kadar büyük ölçüde
+korunuyor. `src/training/train_ppo.py`'de varsayılan yapıldı, CLI'dan (`--gamma`) değiştirilebilir.
 
 ## v7 → v8 değişikliği: gözlemdeki bilgi sızıntısı düzeltildi (Seray bulmuş, NFR-02 ihlali)
 

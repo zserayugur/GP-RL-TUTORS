@@ -142,8 +142,12 @@ def test_tracker_signal_does_not_read_the_hidden_state():
     env.student_model.expected_test_score = lambda skills=None: calls.append(skills) or real(skills)
     tutor = Recorder()
     train(tutor, env, 1, 1_000_000, signal="tracker")
-    # only the env's own calls: 6 pre-test scores at reset and 1 post-test at the end
-    assert calls == [[k] for k in range(NUM_SKILLS)] + [None]
+    # Only the env's own reward-side calls: the observation's pre-test block
+    # now uses sampled_test_score() (23 Aralik fix, NFR-02), not
+    # expected_test_score(), so these two are purely the privileged
+    # reward's pre-test (reset) and post-test (termination) - never read for
+    # "tracker" scoring itself.
+    assert calls == [None, None]
 
 
 # -- No access to the hidden state ---------------------------------------------------

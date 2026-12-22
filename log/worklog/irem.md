@@ -2,6 +2,35 @@
 
 En yeni kayıt en üstte. Biçim için `README.md` dosyasına bak.
 
+## 2026-12-23 — LinUCB merge sonrası: gamma düzeltildi, bir test düzeltildi, iki açık nokta bulundu
+
+- **Ne yapıldı:** Seray'ın LinUCB'si (PR #15) merge edildi, sızıntı düzeltme dalıma aldım.
+  - **Gamma:** `src/training/train_ppo.py`'de varsayılan 0,999 yapıldı (Seray'ın önerisi — ödül yalnızca
+    oturum sonunda geliyor, 0,99 ile H=60'ta ilk eylemin katkısı ~%55'e sönüyordu). CLI'dan (`--gamma`)
+    değiştirilebilir, 2 test eklendi.
+  - **Sızıntı testi çakışması:** Seray'ın `test_linucb_tutor.py`'sindeki bir test (
+    `test_tracker_signal_does_not_read_the_hidden_state`) eski (sızıntılı) çağrı düzenini bekliyordu,
+    benim düzeltmemle çakıştı. Minimal düzeltildi — onun `signal="tracker"` modunun kendisi zaten gizli
+    duruma hiç erişmiyordu, sadece env'in kendi iç çağrı sayısı değişti (6+1 → 1+1).
+- **Bulduğum, henüz çözmediğim iki şey:**
+  1. **`run_linucb.py`'deki `SampledPretest` artık muhtemelen gereksiz/yanlış.** Seray, benim sızıntı
+     düzeltmemden önce LinUCB tarafında kendi geçici çözümünü yazmış: `pretest="sampled"` modu, gözlemdeki
+     (o zaman hâlâ sızıntılı) ön testi kendi binom örneklemesiyle düzeltiyordu; `pretest="exact"` modu ise
+     bilinçli olarak ham/sızıntılı değeri kullanıyordu (muhtemelen karşılaştırma ablasyonu için). Artık
+     ortamın kendisi her zaman gerçek örneklenmiş değeri verdiği için: "sampled" modu artık **çifte
+     örnekleme** yapıyor (gereksiz, hafif yanlış), "exact" modu ise artık gerçekte "exact"/sızıntılı
+     hiçbir şey göstermiyor (adı yanıltıcı). Seray'a sormadan dokunmadım, onun dosyası ve tasarım kararı.
+  2. **Konu anlatımını (short_lecture) 1. dönem için kodda kapatma isteği UYGULANAMADI** — Seray'ın kendi
+     `baseline_tutors.py`'sindeki kural tabanlı tutor, `HELP_LADDER = (hint, worked_example, short_lecture)`
+     ile bu eylemi aktif olarak kullanıyor. Env seviyesinde maskelemeyi denedim, 14 test kırıldı (kural
+     tabanlı tutor + ablasyon testleri). Seray'la konuşulmadan bunu uygulayamam — kodda açık kalmaya devam
+     ediyor, bu turda geri aldım.
+- **Sonuç / dosyalar:** `src/training/train_ppo.py`, `tests/test_train_ppo.py`, `tests/test_linucb_tutor.py`
+  (1 satır düzeltme). Toplam 282 test geçiyor (1 skip).
+- **Kararlar / açık noktalar:** Yukarıdaki 1 ve 2 numaralı maddeler — Seray'ın kararı gerekiyor.
+- **Kimi etkiliyor:** Seray.
+- **Sıradaki adım:** Seray'la `SampledPretest` ve `short_lecture` konularını konuşup netleştirmek.
+
 ## 2026-12-23 — Gözlemdeki bilgi sızıntısı düzeltildi (Seray bulmuş, NFR-02 ihlali)
 
 - **Ne yapıldı:** Seray, gözlemdeki ilk 6 değerin (ön test) gizli durumdan hesaplanan `expected_test_score()`
