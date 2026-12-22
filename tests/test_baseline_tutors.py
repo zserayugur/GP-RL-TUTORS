@@ -99,6 +99,9 @@ def test_works_with_a_student_that_shows_misconceptions(tutor):
         def expected_test_score(self, skills=None):
             return 0.2
 
+        def sampled_test_score(self, items_per_skill=2, skills=None):
+            return 0.2
+
     env = FractionTutorEnv(AlwaysWrong())
     for seed in range(20):
         result = run_session(env, tutor, seed)
@@ -187,7 +190,12 @@ def test_rule_finishes_only_when_all_mastered_and_allowed():
 def test_session_result_adds_up():
     env = make_env()
     result = run_session(env, FixedCurriculumTutor(), seed=3)
-    pre = env.pretest_scores.mean()
+    # Reward's pre-test reference, NOT env.pretest_scores (that block is the
+    # real, sampled, observable pre-test shown to the policy - it must never
+    # match the privileged expected_test_score() used for reward; see
+    # test_pretest_scores_block_never_uses_expected_test_score, Seray's
+    # finding, 23 Aralik).
+    pre = env._pretest_score_for_reward
     post = env.student_model.expected_test_score()
     assert result.gain == pytest.approx((post - pre) / (1 - pre), abs=1e-6)
     assert result.cost == pytest.approx(NUM_SKILLS * sum(ACTION_COST[a] for a in LESSON_PLAN))

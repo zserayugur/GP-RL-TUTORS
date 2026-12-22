@@ -154,10 +154,14 @@ class FractionTutorEnv(Env):
             raise ValueError(f"reward_mode must be one of {REWARD_MODES}, got {reward_mode!r}")
         self.reward_mode = reward_mode
         self.student_model = student_model
-        # Per-skill pre-test accuracy (Karar Dokumani: "Pre-test score", 6 dims).
-        # None (default) -> computed fresh from student_model.expected_test_score()
-        # at every reset() (FR-22, privileged training). Pass an explicit value
-        # only to override with a real/sampled pre-test (e.g. evaluation harness).
+        # Per-skill pre-test accuracy shown in the OBSERVATION (Karar Dokumani:
+        # "Pre-test score", 6 dims; NFR-02: must never reveal hidden state).
+        # None (default) -> a real, sampled pre-test, computed fresh from
+        # student_model.sampled_test_score() at every reset() - never the
+        # expected-value computation, which is privileged (bug found by Seray,
+        # 23 Aralik). Pass an explicit value only to override with a real
+        # externally-measured pre-test (e.g. evaluation harness); it is then
+        # also used as the reward's pre-test reference (see reset()).
         # A single float is broadcast to all 6 skills for convenience.
         self._pretest_scores_override: np.ndarray | None
         if pretest_scores is None:
@@ -169,6 +173,7 @@ class FractionTutorEnv(Env):
             if self._pretest_scores_override.shape != (NUM_SKILLS,):
                 raise ValueError(f"pretest_scores must have shape ({NUM_SKILLS},)")
         self.pretest_scores = np.zeros(NUM_SKILLS, dtype=np.float32)  # set properly in reset()
+        self._pretest_score_for_reward: float = 0.0  # set properly in reset()
         self.max_steps = max_steps
         self.min_steps_before_finish = min_steps_before_finish
         self.last_n_answers = last_n_answers
@@ -210,17 +215,29 @@ class FractionTutorEnv(Env):
         super().reset(seed=seed)
         self._hidden = self.student_model.reset(seed=seed)
         self._bkt_tracker.reset()
-        # Pre-test (FR-22, privileged training): expected score from the fresh
-        # hidden state, computed per skill. Bug found by Seray (24 Kasim): this
-        # was never actually called, so gain was always ~0. Overridable via
-        # the constructor for a real/sampled pre-test (evaluation harness).
         if self._pretest_scores_override is not None:
+            # Single real measurement given from outside: use it for both the
+            # observation and the reward's pre-test reference.
             self.pretest_scores = self._pretest_scores_override.copy()
+            self._pretest_score_for_reward = float(self.pretest_scores.mean())
         else:
+            # Observation (NFR-02, must never reveal hidden state): a real,
+            # sampled pre-test, like a teacher would actually see - never the
+            # smooth expected-value computation, which is a function of the
+            # hidden state and therefore privileged. Bug found by Seray
+            # (23 Aralik): this block previously held expected_test_score()
+            # (hidden-state-derived), leaking it straight into the policy's
+            # observation.
             self.pretest_scores = np.array(
-                [self._test_score(skills=[k]) for k in range(NUM_SKILLS)],
+                [self.student_model.sampled_test_score(skills=[k]) for k in range(NUM_SKILLS)],
                 dtype=np.float32,
             )
+            # Reward's pre-test (FR-22, privileged training - separate from the
+            # observation above): follows reward_mode (expected by default,
+            # sampled for the WBS 8.4 noisy-reward ablation). Bug found by
+            # Seray (24 Kasim): this was never actually called, so gain was
+            # always ~0.
+            self._pretest_score_for_reward = self._test_score()
         self._step_count = 0
         self._correct_counts[:] = 0
         self._incorrect_counts[:] = 0
@@ -462,9 +479,11 @@ class FractionTutorEnv(Env):
     def _terminal_reward(self) -> float:
         # Main reward: g_norm = (post - pre) / (1 - pre). pre/post are scalar
         # averages over skills (onayli metin Yontem 2.1: E(s) = (1/K) * sum_k
-        # P(dogru | gizli durum, beceri k)), separate from the per-skill
-        # pretest_scores block in the observation.
-        pre = float(self.pretest_scores.mean())
+        # P(dogru | gizli durum, beceri k)). Deliberately NOT self.pretest_scores
+        # (that block is the real, sampled, observable pre-test shown to the
+        # policy; this one follows reward_mode and may be the privileged
+        # expected-value pre-test - the two must stay independent, see reset()).
+        pre = self._pretest_score_for_reward
         post = self._post_test_score if self._post_test_score is not None else pre
         if pre >= 1.0:
             return 0.0

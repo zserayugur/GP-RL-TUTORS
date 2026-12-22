@@ -2,6 +2,30 @@
 
 En yeni kayıt en üstte. Biçim için `README.md` dosyasına bak.
 
+## 2026-12-23 — Gözlemdeki bilgi sızıntısı düzeltildi (Seray bulmuş, NFR-02 ihlali)
+
+- **Ne yapıldı:** Seray, gözlemdeki ilk 6 değerin (ön test) gizli durumdan hesaplanan `expected_test_score()`
+  ile dolduğunu fark etti — yani politika, öğrencinin gerçek bilgi düzeyinin düzgün bir fonksiyonunu dolaylı
+  olarak görüyordu (NFR-02 ihlali). Benim 8.4 için eklediğim `reward_mode` ayrımı bu sorunu büyütmüştü:
+  `pretest_scores` hem gözleme hem ödüle aynı değeri veriyordu. Önceki sızıntı testlerim bunu yakalamamıştı
+  çünkü `HiddenState` alanlarının birebir aynısını arıyordu, türetilmiş bir değeri değil.
+  - Düzeltme: gözlemdeki ön test artık her zaman `sampled_test_score()` (gerçek, örneklenmiş, beceri başına
+    2 soru — Seray'ın önerdiği gibi) kullanıyor, `reward_mode`'dan bağımsız.
+  - Ödül hesabındaki ön test ayrı bir alanda (`_pretest_score_for_reward`) tutuluyor, `reward_mode`'a göre
+    (beklenen/örneklemeli) hesaplanıyor — bu ikisi artık kasıtlı olarak farklı değerler üretebiliyor.
+  - `StudentModel` arayüzüne `sampled_test_score()` eklendi.
+- **Sonuç / dosyalar:** `src/core/fraction_tutor_env.py`. Seray'ın `tests/test_baseline_tutors.py`
+  dosyasında 2 küçük düzeltme (eski varsayıma dayanan testler, minimal ve onun niyetini koruyarak
+  güncellendi). `tests/test_fraction_tutor_env.py`'de 2 test düzeltildi, 2 yeni test eklendi (biri doğrudan
+  bu sızıntıyı bir daha yakalayacak şekilde: `test_pretest_scores_block_never_uses_expected_test_score`).
+  Toplam 211 test geçiyor (1 skip). Gerçek Simülatör A ile doğrulandı.
+- **Kararlar / açık noktalar:** Seray'ın LinUCB (8.1) ön sonuçları da geldi — kural tabanlı tutor ile net
+  ödülde anlamlı fark yok, ayrı bir not. Onun "LinUCB her adımda bir sinyalle öğreniyor" varsayımı raporda
+  belirtilecek, kod tarafımı etkilemiyor.
+- **Kimi etkiliyor:** Herkes — bu düzeltmeden önce eğitilmiş hiçbir model yoktu (yalnızca duman testleri),
+  yani yeniden eğitim gerektiren bir durum yok.
+- **Sıradaki adım:** Gerçek eğitim koşuları bu düzeltmeyle başlayabilir.
+
 ## 2026-12-22 — 8.4 Ablasyonlar: K0–K3, tek tek çıkarma, beklenen/örneklemeli ödül
 
 - **Ne yapıldı:** 8.2'nin üzerine 8.4'ü kurdum:

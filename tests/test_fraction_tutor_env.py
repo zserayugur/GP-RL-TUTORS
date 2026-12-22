@@ -356,18 +356,30 @@ def test_pretest_is_computed_from_simulator_when_not_overridden():
     assert np.allclose(env.pretest_scores, 0.42)
 
 
-def test_expected_test_score_called_at_reset_and_at_termination():
+def test_test_score_functions_called_at_reset_and_at_termination():
+    """Observation (sampled_test_score, 6x at reset, per skill) and reward
+    (expected_test_score by default, once at reset + once at termination) are
+    separate calls - see test_pretest_scores_block_never_uses_expected_test_score
+    for why they must never be the same value (Seray's finding, 23 Aralik)."""
     model = FakeStudentModel(test_score=0.3)
-    model.calls = 0
-    original = model.expected_test_score
-    model.expected_test_score = lambda skills=None: (setattr(model, "calls", model.calls + 1) or original(skills))
+    model.expected_calls = 0
+    model.sampled_calls = 0
+    original_expected = model.expected_test_score
+    original_sampled = model.sampled_test_score
+    model.expected_test_score = lambda skills=None: (
+        setattr(model, "expected_calls", model.expected_calls + 1) or original_expected(skills)
+    )
+    model.sampled_test_score = lambda items_per_skill=2, skills=None: (
+        setattr(model, "sampled_calls", model.sampled_calls + 1) or original_sampled(items_per_skill, skills)
+    )
     env = FractionTutorEnv(student_model=model)
     env.reset(seed=0)
-    assert model.calls == NUM_SKILLS  # once per skill, for the per-skill pretest block
+    assert model.sampled_calls == NUM_SKILLS  # observation: once per skill
+    assert model.expected_calls == 1  # reward's pre-test: once, overall
     for _ in range(MIN_STEPS_BEFORE_FINISH):
         env.step(0)
     env.step(FINISH_ACTION)
-    assert model.calls == NUM_SKILLS + 1  # +1 at termination, for the post-test
+    assert model.expected_calls == 2  # +1 at termination, for the post-test
     assert env._post_test_score is not None
 
 
@@ -397,16 +409,31 @@ def test_invalid_reward_mode_rejected():
         FractionTutorEnv(student_model=FakeStudentModel(), reward_mode="nope")
 
 
-def test_expected_mode_uses_expected_test_score():
+def test_pretest_scores_block_never_uses_expected_test_score():
+    """Seray's finding (23 Aralik, NFR-02): the observation's pre-test block
+    must always be the real, sampled test - never expected_test_score(),
+    which is a function of the hidden state and therefore privileged. This
+    must hold regardless of reward_mode."""
+    model = FakeStudentModel(test_score=0.3, sampled_test_score=0.9)
+    for mode in ("expected", "sampled"):
+        env = FractionTutorEnv(student_model=model, reward_mode=mode)
+        env.reset(seed=0)
+        assert np.allclose(env.pretest_scores, 0.9), f"leaked in reward_mode={mode!r}"
+        assert not np.allclose(env.pretest_scores, 0.3)
+
+
+def test_expected_mode_uses_expected_test_score_for_reward_only():
     model = FakeStudentModel(test_score=0.3, sampled_test_score=0.9)
     env = FractionTutorEnv(student_model=model, reward_mode="expected")
     env.reset(seed=0)
-    assert np.allclose(env.pretest_scores, 0.3)
+    assert env._pretest_score_for_reward == pytest.approx(0.3)
+    assert np.allclose(env.pretest_scores, 0.9)  # observation: unaffected, still sampled
 
 
-def test_sampled_mode_uses_sampled_test_score():
+def test_sampled_mode_uses_sampled_test_score_for_reward_too():
     model = FakeStudentModel(test_score=0.3, sampled_test_score=0.9)
     env = FractionTutorEnv(student_model=model, reward_mode="sampled")
     env.reset(seed=0)
-    assert np.allclose(env.pretest_scores, 0.9)
+    assert env._pretest_score_for_reward == pytest.approx(0.9)
+    assert np.allclose(env.pretest_scores, 0.9)  # observation: same source, same value here
 
