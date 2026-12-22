@@ -2,6 +2,26 @@
 
 En yeni kayıt en üstte.
 
+## 2026-12-22 — LinUCB tutor (WBS 8.1)
+
+- **Ne yapıldı:** LinUCB yazıldı (Li ve ark. 2010 [31], eylem başına ayrı doğrusal model). Her adımda yalnız gözleme ve maskeye bakıp o adım için en kazançlı eylemi seçer, oturumun kalanını düşünmez. Eğitim, kaydetme/yükleme ve karşılaştırma betiği hazır.
+- **Sonuç / dosyalar:** `src/core/linucb_tutor.py`, `src/core/run_linucb.py`, `tests/test_linucb_tutor.py` (27 test). Simülatör A, 1.000 öğrenci, çarpan 1,0, 10 eğitim seed'i, ön sonuç (g_norm / maliyet / net ödül): LinUCB 0,192 / 19,4 / 0,134; kural tabanlı 0,304 / 58,2 / 0,130. Net ödül farkı +0,004 (%95 GA −0,004 ile +0,013), yani anlamlı fark yok; kazançta kural tabanlı daha iyi. H1 kazanç üzerinden kurulu olduğu için LinUCB için şu an desteklenmiyor.
+- **Kararlar / açık noktalar:**
+  - Varsayım (onay bekliyor): öğrenme sinyali = o adımın g_norm'a katkısı − λ·maliyet. Toplamı ortamın ödülüne eşit. Gizli durumdan yalnız eğitimde hesaplanır (DD-06), tutor görmez. Yalnız BKT izleyicisine dayanan sinyal denendi, zayıf kaldı (net 0,022), çünkü izleyici ipucu ve örnekte değişmiyor.
+  - **Sızıntı:** ortam, gözlemdeki ön test alanına gizli durumdan hesaplanan kesin puanı koyuyor; 1.000 öğrencinin hepsinde hangi becerinin bilindiği buradan okunabiliyor (NFR-02, FR-TUT-04'e aykırı). LinUCB'de beceri başına 2 soruluk örneklenmiş ön test kullanıldı (UC-02); ortam değiştirilmedi. Kesin puanla net ödül 0,154'e çıkıyor.
+- **Kimi etkiliyor:** İrem: PPO aynı gözlemi kullandığı için uzun eğitimlerden önce ortamda düzeltilmeli.
+- **Sıradaki adım:** PPO ile aynı koşullarda karşılaştırma.
+
+## 2026-12-22 — İpucu/örnek koşulları K0–K3 (WBS 6.4)
+
+- **Ne yapıldı:** 2×2 ablasyon koşulları eklendi: K0 ikisi de etkisiz, K1 yalnız ipucu, K2 yalnız çözümlü örnek, K3 ikisi de etkili (= mevcut varsayılan). Koşul ve çarpan ayardan seçiliyor. Etkisiz eylem öğretmiyor ama seçilebiliyor ve maliyeti aynı; maske ve gözlem değişmediği için bütün tutorlar aynı kodla çalışıyor.
+- **Sonuç / dosyalar:** `src/core/ablation_conditions.py`, `src/core/run_ablations.py`, `tests/test_ablation_conditions.py` (42 test; MaskablePPO dört koşulda da kısa duman testini geçti). Simülatör A, 1.000 öğrenci, çarpan 1,0, kural tabanlı tutor g_norm: K0 0,281; K1 0,300; K2 0,287; K3 0,304. Bunlar çarpan varsayımımızın sonucu, bulgu değil.
+- **Kararlar / açık noktalar:**
+  - İş planı yalnız "2×2 (K0–K3)" diyor; K1 = ipucu, K2 = örnek numaralaması bizim seçimimiz.
+  - Rapor, konu anlatımının 1. dönemde maskeli olduğunu yazıyor; ortamda maskeli değil. K0'da da anlatım öğretmeye devam ediyor. Ekip kararı gerekli.
+- **Kimi etkiliyor:** İrem: 8.4 için `train_ppo.py` ortamı `make_condition_env(koşul, çarpan)` ile kurmalı.
+- **Sıradaki adım:** 8.4 ablasyon koşuları (PPO bağlandıktan sonra).
+
 ## 2026-12-22 — Ön/son test soruları taslağı (WBS 5.2)
 
 - **Ne yapıldı:** Kısa cevaplı 48 test sorusu yazıldı: 6 beceri, beceri başına 4 çift. Çiftin iki sorusu aynı biçimde ve zorlukta, sayıları farklı (biri ön test, biri son test için).
