@@ -2,6 +2,26 @@
 
 En yeni kayıt en üstte. Biçim için `README.md` dosyasına bak.
 
+## 2026-11-28 — Ödül hesabındaki kritik hata düzeltildi (Seray bulmuş)
+
+- **Ne yapıldı:** Seray, ortam kodunu inceleyip kritik bir hata buldu: ödül = kazanç (son test − ön test) −
+  maliyet olması gerekirken, son test puanı **hiç hesaplanmıyordu** (ön testle aynı kabul ediliyordu, kazanç
+  her zaman ~0 çıkıyordu); ayrıca ipucu/çözümlü örnek/konu anlatımı eylemleri simülatöre (`teach()`) hiç
+  iletilmiyordu, yani öğrenciye bir şey öğretmiyordu. Bu yüzden baseline'lar karşılaştırılamaz, PPO da
+  öğretmeyi değil oturumu erken bitirmeyi öğrenirdi. 15 Kasım'daki önceki düzeltme bunu kapsamıyordu.
+  `StudentModel` arayüzüne `teach()` ve `expected_test_score()` eklendi; `reset()`'te ön test beceri başına
+  simülatörden hesaplanıyor, oturum bitiminde aynı fonksiyon son test için tekrar çağrılıyor, her öğretim
+  eylemi artık `teach()`'e iletiliyor.
+- **Sonuç / dosyalar:** `src/core/fraction_tutor_env.py`. 7 yeni test (`tests/test_fraction_tutor_env.py`).
+  Toplam 58 test geçiyor (1 skip, gerçek Ollama bağlantısı gerektiren test). Gerçek Simülatör A ile canlı
+  doğrulandı: 60 adımlık bir oturumda ön test [0,71 ort.], son test 0,809, net ödül +0,227 (önceden hep ~0
+  çıkardı). `Gereksinimler_FR_NFR_v4.md` ve `Mimari_Tasarim_v2.md` güncellendi.
+- **Kararlar / açık noktalar:** —
+- **Kimi etkiliyor:** Seray — artık baseline'ları (sabit müfredat, rastgele, kural tabanlı) bu ortamla
+  çalıştırabilir, anlamlı bir kazanç sinyali var.
+- **Sıradaki adım:** Seray'ın baseline'ları çalıştırması; Simülatör B/C de `teach()`/`expected_test_score()`
+  arayüzünü uygulamalı.
+
 ## 2026-11-28 — Gözlem blokları Karar Dokümanı'nın beceri-bazlı tasarımına göre düzeltildi
 
 - **Ne yapıldı:** Hocaya sunum hazırlığı sırasında gözlem tablosu Zeynep'in Karar Dokümanı'yla (117 boyut)
