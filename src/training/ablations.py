@@ -18,24 +18,21 @@ from __future__ import annotations
 import argparse
 from dataclasses import dataclass, field
 
-from ..core.simulator_a_bkt import DEFAULT_ACTION_EFFECTS
+from ..core.ablation_conditions import condition_effects
 from .train_ppo import train
 
-# -- (i) 2x2 hint x worked_example ------------------------------------------
-# K3 (both on) uses DEFAULT_ACTION_EFFECTS as-is - it is the "everything on"
-# condition everything else in this project trains with by default.
-K0_BOTH_OFF = {"hint": 0.0, "worked_example": 0.0}
-K1_HINT_ONLY = {"hint": DEFAULT_ACTION_EFFECTS["hint"], "worked_example": 0.0}
-K2_WORKED_EXAMPLE_ONLY = {"hint": 0.0, "worked_example": DEFAULT_ACTION_EFFECTS["worked_example"]}
-K3_BOTH_ON = {
-    "hint": DEFAULT_ACTION_EFFECTS["hint"],
-    "worked_example": DEFAULT_ACTION_EFFECTS["worked_example"],
-}
+# -- (i) 2x2 hint x worked_example -------------------------------------------
+# Single source of truth: src.core.ablation_conditions (Seray, WBS 6.4). Two
+# independent copies of K0-K3 used to exist here and there - one would go
+# stale if only one got updated (Seray's finding, 23 Aralik). This file only
+# adds the descriptive aliases PPO training/CLI use, and the two axes
+# (one-at-a-time removal, reward_mode) that are specific to WBS 8.4/PPO.
+K3_BOTH_ON = condition_effects("K3")  # "both on" = the project default
 
 HINT_WORKED_EXAMPLE_CONDITIONS: dict[str, dict[str, float]] = {
-    "K0_both_off": K0_BOTH_OFF,
-    "K1_hint_only": K1_HINT_ONLY,
-    "K2_worked_example_only": K2_WORKED_EXAMPLE_ONLY,
+    "K0_both_off": condition_effects("K0"),
+    "K1_hint_only": condition_effects("K1"),
+    "K2_worked_example_only": condition_effects("K2"),
     "K3_both_on": K3_BOTH_ON,
 }
 

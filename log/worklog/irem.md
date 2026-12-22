@@ -2,6 +2,24 @@
 
 En yeni kayıt en üstte. Biçim için `README.md` dosyasına bak.
 
+## 2026-12-23 — K0–K3 tanımı tek kaynağa indirgendi (Seray'ın notu)
+
+- **Ne yapıldı:** Seray fark etti: K0–K3 (ipucu×çözümlü örnek 2×2) iki ayrı yerde tanımlıydı —
+  benim `src/training/ablations.py`'de (PPO eğitimi için) ve onun `src/core/ablation_conditions.py`'de
+  (baseline'lar için, PR #14). Değerler aynıydı ama biri değişip diğeri güncellenmezse sessizce ayrışırdı.
+  `src/training/ablations.py` artık kendi K0-K3 sözlüklerini tanımlamıyor, `src/core/ablation_conditions.
+  condition_effects()`'i çağırıp sonucu kendi tanımlayıcı isimlerine (`K0_both_off` vb.) eşliyor — tek
+  kaynak artık Seray'ın dosyası.
+  - Benim dosyamda kalan, gerçekten kendime ait kısım: tek tek çıkarma (konu anlatımı/yanılgı geri
+    bildirimi) ve beklenen/örneklemeli ödül koşulları — bunlar onun dosyasında yok, PPO'ya özgü.
+- **Sonuç / dosyalar:** `src/training/ablations.py`. Kod/test davranışında değişiklik yok (değerler zaten
+  aynıydı), sadece kaynak tekilleşti. Hem kendi testlerim (`tests/test_ablations.py`) hem Seray'ın
+  (`tests/test_ablation_conditions.py`) değişmeden geçiyor. Toplam 292 test geçiyor (1 skip).
+- **Kararlar / açık noktalar:** —
+- **Kimi etkiliyor:** Seray — `condition_effects()` artık benim tarafımdan da kullanılıyor, imzasını
+  değiştirirse ikimizi de etkiler.
+- **Sıradaki adım:** —
+
 ## 2026-12-23 — Konu anlatımı koşulsuz kapatıldı (PR #18'le çakışma, Seray'ın çözümü üzerine yeniden yapıldı)
 
 - **Ne yapıldı:** Önceki turda `baseline_tutors.py`'yi de değiştirerek (HELP_LADDER'ı kısaltarak) short_lecture'ı
