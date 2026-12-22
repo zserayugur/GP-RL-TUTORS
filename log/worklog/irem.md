@@ -2,6 +2,38 @@
 
 En yeni kayıt en üstte. Biçim için `README.md` dosyasına bak.
 
+## 2026-12-23 — Uzun PPO denemesi (1M adım, 1 seed) + held-out değerlendirme harness'i (WBS 8.2)
+
+- **Ne yapıldı:** Seray'ın isteğiyle (yanılgı geri bildirimi maskesi main'e girince) 1M adım/1 seed'lik
+  bir deneme koşusu çalıştırdım (`misconception_feedback` + `short_lecture` maskeli, `reward_mode=
+  "expected"`, `gamma=0.999`). Bu rapora girmeyecek, amaç ödülün artıp artmadığını ve kural tabanlı
+  tutorun eski seviyesine (~0,13) yaklaşıp yaklaşmadığını görmekti.
+  - Eğitim eğrisi (33.773 bölüm, 10'luk dilim ortalaması): 0,075 (ilk %10) → 0,169 (son %10), tekdüze
+    artıyor ama **kesin bir platoya oturmuş değil** — 1M'e kadar yavaşça yükselmeye devam ediyor. SB3'ün
+    kendi `ep_rew_mean`'i (100 bölümlük kayan ortalama) 0,13-0,25 arası salınıyor; bu gürültü, bölüm
+    başına ödülün std'si (~0,17) yüksek olduğu için (öğrenci profiline/ön teste göre büyük varyans).
+  - **Asıl eksik:** eğitim eğrisi değerlendirme değil (Seray'ın notu, doğru) — eğitimde görülmeyen
+    öğrencilerle test gerekiyor. Bunun için `src/training/evaluate_ppo.py` eklendi: eğitilmiş bir
+    MaskablePPO checkpoint'ini `baseline_tutors.Tutor` protokolüne saran `PPOTutor` + `run_baselines.
+    run_session()`'ı yeniden kullanan `evaluate_checkpoint()`. Baseline/LinUCB ile **aynı ortam, aynı
+    held-out öğrenci tohumları (seed 0..999)** — sayılar doğrudan karşılaştırılabilir, ayrı bir metodoloji
+    değil. 3 test eklendi (`tests/test_evaluate_ppo.py`).
+  - Bu checkpoint üzerinde 1000 görülmemiş öğrenciyle (`--sessions 1000 --seed 0`) sonuç: **gain=0,236,
+    reward=0,151, cost=28,5, adım=28,0** (determinist politika). Eylem dağılımı: kolay=%36, zor=%47,
+    ipucu=%4, çözümlü örnek=%10, konu anlatımı=%0, yanılgı geri bildirimi=%0 (maske doğru çalışıyor),
+    bitir=%3.
+- **Sonuç / dosyalar:** `src/training/evaluate_ppo.py` (yeni), `tests/test_evaluate_ppo.py` (yeni).
+  Deneme modeli/eğri CSV'si `models/checkpoints/ppo_trial_1M_seed0*` (git'e girmiyor, `.gitignore`).
+  296 test geçiyor (1 skip).
+- **Kararlar / açık noktalar:** Bu 0,151'i **eski 0,13 ile karşılaştırmıyorum** — Seray o sayıyı yeni
+  main'le (sızıntı/anlatım düzeltmeleri sonrası) yeniden alacağını söyledi, karşılaştırmayı o yapacak.
+  Platonun 1M'de kesinleşmemiş olması, asıl 10 seed'lik koşuda da aynı adım sayısını (1M) kullanma
+  kararını destekliyor (Seray'ın önerisi).
+- **Kimi etkiliyor:** Seray — kendi baseline/LinUCB sayılarını yeniden alırken bu PPO sayısıyla (gain=
+  0,236, reward=0,151) karşılaştırabilir; `evaluate_ppo.py` onun `run_baselines.SessionResult`/
+  `run_session()`'ını değiştirmeden yeniden kullanıyor, imzasını değiştirirse burayı da etkiler.
+- **Sıradaki adım:** Onay gelirse 10 seed × 1M adımlık asıl koşuyu başlatacağım.
+
 ## 2026-12-23 — Yanılgı geri bildirimi de konu anlatımıyla birlikte koşulsuz kapatıldı (Seray'ın kararı)
 
 - **Ne yapıldı:** Seray, kural tabanlı tutoru kendisi düzeltirken ("worked_example'da dursun" seçeneğini
