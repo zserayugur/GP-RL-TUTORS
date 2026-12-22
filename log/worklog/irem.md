@@ -9,9 +9,9 @@ En yeni kayıt en üstte. Biçim için `README.md` dosyasına bak.
   eğitimde 2,0 kullanmak bu testi bozardı; (2) 2,0 kaynaktan ([51] Sweller & Cooper) çıkan bir sayı değildi,
   biz varsaydığımız aralığın ([0,5, 2]) en üst ucuydu — sabitlersek tutor örneği sırf biz öyle ayarladığımız
   için seçer, bu hocanın sorgulayacağı bir döngüsellik olurdu. Çarpan **1,0'a geri alındı** (hint ile eşit);
-  1,0'da çözümlü örneğin (maliyet 1,5) ipucundan (maliyet 1,0) fazla öğretmemesi artık **raporlanacak bir
-  bulgu**, düzeltilecek bir hata değil. Çarpan hâlâ `action_effects` ile ayarlanabilir; sonuçlar 0,5/1,0/2,0
-  için ayrı ayrı koşulup raporlanacak.
+  1,0'da çözümlü örneğin (maliyet 1,5) ipucundan (maliyet 1,0) fazla öğretmemesi **1,0'ı biz seçtiğimiz için
+  ortaya çıkan bir sonuç** — raporda "bulgu" değil "varsayımımızın sonucu" diye yazılacak. Çarpan hâlâ
+  `action_effects` ile ayarlanabilir; sonuçlar 0,5/1,0/2,0 için ayrı ayrı koşulup raporlanacak.
 - **Sonuç / dosyalar:** `src/core/simulator_a_bkt.py` (`DEFAULT_ACTION_EFFECTS` geri alındı, yorum satırları
   gerekçeyle güncellendi). Önceki "dominasyon olmasın" testi kaldırıldı; yerine iki test eklendi: varsayılanın
   1,0'da kaldığını doğrulayan test, çarpanın `action_effects` ile gerçekten ayarlanabildiğini (0,5 vs 2,0

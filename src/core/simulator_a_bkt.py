@@ -25,8 +25,9 @@ What is an assumption and still to be decided (marked "ASSUMPTION" below):
     Training default stays 1.0 for all of them (H5 needs the neutral 1x at
     train time, test-time mismatch at 0.5x/2x; see DEFAULT_ACTION_EFFECTS).
     At 1.0, worked_example (cost 1.5) teaching no more than hint (cost 1.0) is
-    a real finding to report, not a bug - run/report 0.5/1.0/2.0 separately
-    via the `action_effects` override instead of hard-coding one assumption.
+    a direct consequence of our own choice of 1.0, not an empirical finding -
+    report it as such, not as a bug: run/report 0.5/1.0/2.0 separately via the
+    `action_effects` override instead of hard-coding one assumption.
   - Hard vs easy question: BKT has no difficulty, so a hard question halves G
     and raises S by 1.5x.
   - Exercises (multiple choice) use Eedi NeurIPS G/S (WBS 5.5); tests (short
@@ -108,9 +109,10 @@ BASE_PROFILE = Profile("base")
 # Reverted (28 Kasim): briefly set worked_example to 2.0 so it would not be
 # dominated by the cheaper hint action (same reasoning as above, in reverse -
 # Seray caught this). At the 1.0 default, worked_example (cost 1.5) teaching
-# no more than hint (cost 1.0) is a real, reportable finding, not a bug: run
-# and report results separately for multiplier in {0.5, 1.0, 2.0} via the
-# `action_effects` override below, rather than hard-coding one assumption.
+# no more than hint (cost 1.0) is a direct consequence of choosing 1.0, not an
+# empirical finding - report it as such: run and report results separately
+# for multiplier in {0.5, 1.0, 2.0} via the `action_effects` override below,
+# rather than hard-coding one assumption.
 DEFAULT_ACTION_EFFECTS: dict[str, float] = {
     "hint": 1.0,
     "worked_example": 1.0,

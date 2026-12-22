@@ -151,8 +151,9 @@ def test_worked_example_training_default_stays_neutral_at_1x():
     training time (tried briefly, reverted - Seray's correction) would both
     break H5 and bake in a number [51] only supports directionally, not as an
     exact value. At 1.0, worked_example (cost 1.5) teaching no more than hint
-    (cost 1.0) is an intended, reportable finding - not something to "fix" by
-    changing the training default."""
+    (cost 1.0) is a direct consequence of choosing 1.0, not an empirical
+    finding - report it as such, not as something to "fix" by changing the
+    training default."""
     assert DEFAULT_ACTION_EFFECTS["hint"] == 1.0
     assert DEFAULT_ACTION_EFFECTS["worked_example"] == 1.0
     assert ACTION_COST["worked_example"] > ACTION_COST["hint"]
