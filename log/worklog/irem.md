@@ -2,6 +2,22 @@
 
 En yeni kayıt en üstte. Biçim için `README.md` dosyasına bak.
 
+## 2026-11-28 — worked_example artık hint tarafından domine edilmiyor (WBS 6.4, Seray bulmuş)
+
+- **Ne yapıldı:** Seray, `DEFAULT_ACTION_EFFECTS`'te ipucu ve çözümlü örneğin öğretim çarpanının ikisinin de
+  1,0 olduğunu fark etti; çözümlü örnek ipucundan daha pahalı (1,5 vs 1,0) ama aynı miktarda öğretiyordu —
+  yani tutorun onu hiç seçmesi için mantıklı bir sebep yoktu (strictly dominated). [51] Sweller & Cooper
+  (1985) kaynağına dayanarak çözümlü örneğin çarpanı varsayılan aralığın ([0,5, 2]) üst ucuna (2,0)
+  çekildi; ipucu nötr merkezde (1,0) kaldı. K0–K3 ablasyonu zaten `action_effects` parametresiyle bu
+  değerleri geçersiz kılabiliyor, etkilenmedi.
+- **Sonuç / dosyalar:** `src/core/simulator_a_bkt.py` (`DEFAULT_ACTION_EFFECTS`). 1 yeni regresyon testi
+  (`tests/test_simulator_a_bkt.py`) — çözümlü örneğin maliyet başına etkisinin ipucundan kesinlikle daha
+  iyi olduğunu doğruluyor. Toplam 59 test geçiyor (1 skip).
+- **Kararlar / açık noktalar:** Bu hâlâ bir varsayım (literatürle sınırlı ama kesin değil); nihai sonuçlardan
+  önce duyarlılık analizi/hoca onayı gerekebilir — aynı kategori λ ve eylem maliyetleri gibi.
+- **Kimi etkiliyor:** Seray — baseline'ları yazmasını engellemiyor ama son sonuçlardan önce bitmesi gerekiyordu.
+- **Sıradaki adım:** —
+
 ## 2026-11-28 — Ödül hesabındaki kritik hata düzeltildi (Seray bulmuş)
 
 - **Ne yapıldı:** Seray, ortam kodunu inceleyip kritik bir hata buldu: ödül = kazanç (son test − ön test) −
