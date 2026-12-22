@@ -140,7 +140,7 @@ v4'te kabul edilmiştir (FR-38, FR-39); NFR-13 hâlâ öneri durumunda.
 | NFR-01 | Tekrarlanabilirlik — **uygulandı (22 Aralık)**: `gymnasium.utils.env_checker.check_env` maske-farkında örneklemeyle geçiyor; aynı tohumla tam oturum (eylemler, ödüller, gözlemler) birebir tekrarlanıyor; bağımlılıklar sabit sürüme kilitlendi (`requirements.txt`) | FR-25, FR-33 | 7.3 | Aynı deney iki kez çalıştırılır — `tests/test_env_checker.py` |
 | NFR-02 | Bilgi sızıntısı yok — **23 Aralık'ta gerçek bir ihlal bulundu ve düzeltildi** (bkz. FR-21): ön test bloğu dolaylı olarak gizli durumdan sızıyordu. Artık `tests/test_pretest_scores_block_never_uses_expected_test_score` gibi testlerle açıkça kontrol ediliyor | FR-21, FR-22, FR-34 | 7.1, 7.3 | Gözlem birim testi — `tests/test_fraction_tutor_env.py` |
 | NFR-03 | Test kapsamı ≥ %70 | — | 7.3 | Kapsam raporu |
-| NFR-04 | Performans (100 bin adım < 30 dk) | FR-24 | 8.2 | İlk PPO denemesinde ölçüm |
+| NFR-04 | Performans (100 bin adım < 30 dk) — **ölçüldü (23 Aralık, Seray):** 100 bin adım ~2 dakika sürdü, güçlü makine gerekmiyor | FR-24 | 8.2 | İlk PPO denemesinde ölçüm |
 | NFR-05 | LLM bütçesi ve önbellek | FR-16, FR-26 | D2-12* | Önbellek isabet raporu |
 | NFR-06 | Lisans (Eedi, OpenStax) | FR-32 | 1.3, 5.4 | .gitignore kontrolü — **uygulandı** (bkz. repo `.gitignore`) |
 | NFR-07 | Gizlilik | — | Tümü (TÜBİTAK 2.8) | İstem şablonu incelemesi |
