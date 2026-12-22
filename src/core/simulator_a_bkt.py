@@ -22,11 +22,11 @@ What is an assumption and still to be decided (marked "ASSUMPTION" below):
   - Effects of actions that are not in the data (hint, worked example, lecture,
     feedback) are hypothetical: an extra learning probability equal to
     `multiplier * T`, with multiplier in [0.5, 2] (WBS 6.4, K0-K3 ablation).
-    worked_example defaults to the upper end (2.0, per [51] Sweller & Cooper)
-    so it is not strictly dominated by the cheaper hint action (fix, 28 Kasim,
-    Seray's finding) - both were 1.0 before, so worked_example (cost 1.5)
-    never taught more than hint (cost 1.0) and a rational tutor would never
-    pick it.
+    Training default stays 1.0 for all of them (H5 needs the neutral 1x at
+    train time, test-time mismatch at 0.5x/2x; see DEFAULT_ACTION_EFFECTS).
+    At 1.0, worked_example (cost 1.5) teaching no more than hint (cost 1.0) is
+    a real finding to report, not a bug - run/report 0.5/1.0/2.0 separately
+    via the `action_effects` override instead of hard-coding one assumption.
   - Hard vs easy question: BKT has no difficulty, so a hard question halves G
     and raises S by 1.5x.
   - Exercises (multiple choice) use Eedi NeurIPS G/S (WBS 5.5); tests (short
@@ -95,19 +95,25 @@ PROFILES: dict[str, Profile] = {
 BASE_PROFILE = Profile("base")
 
 # --- Action effects (ASSUMPTION, WBS 6.4) -------------------------------------
-# Extra learning probability = multiplier * T. 1.0 is the centre of [0.5, 2].
+# Extra learning probability = multiplier * T. 1.0 is the centre of the
+# assumed [0.5, 2] range (H5 wrong-assumption test: train at 1x, test at 0.5x
+# and 2x - GP1 work plan). Keep the TRAINING default at 1.0: picking any other
+# fixed value (e.g. the range's upper end, 2.0) would (a) break H5, which
+# specifically needs training to use the neutral 1x so test-time mismatch is
+# measurable, and (b) bake in a number [51] Sweller & Cooper only supports
+# directionally ("worked examples CAN be more effective"), not as an exact
+# multiplier - the tutor would then favour worked_example only because we
+# tuned it to, which invites exactly that question from the hoca.
 #
-# Fix (28 Kasim, Seray's finding): hint and worked_example were both 1.0, but
-# worked_example costs more (1.5 vs hint's 1.0, see ACTION_COST in
-# fraction_tutor_env.py). With equal teaching effect, worked_example was
-# strictly dominated by hint - a rational tutor would never pick it. Per [51]
-# Sweller & Cooper (1985): worked examples can be MORE effective than solving
-# problems for novices, so it is set to the upper end of the assumed [0.5, 2]
-# range here (the K0-K3 ablation still studies the full range by overriding
-# `action_effects` directly, e.g. K0 = {"hint": 0.0, "worked_example": 0.0}).
+# Reverted (28 Kasim): briefly set worked_example to 2.0 so it would not be
+# dominated by the cheaper hint action (same reasoning as above, in reverse -
+# Seray caught this). At the 1.0 default, worked_example (cost 1.5) teaching
+# no more than hint (cost 1.0) is a real, reportable finding, not a bug: run
+# and report results separately for multiplier in {0.5, 1.0, 2.0} via the
+# `action_effects` override below, rather than hard-coding one assumption.
 DEFAULT_ACTION_EFFECTS: dict[str, float] = {
     "hint": 1.0,
-    "worked_example": 2.0,
+    "worked_example": 1.0,
     "short_lecture": 1.0,
     "misconception_feedback": 0.0,  # no misconception layer yet
 }

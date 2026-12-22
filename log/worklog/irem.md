@@ -2,6 +2,25 @@
 
 En yeni kayıt en üstte. Biçim için `README.md` dosyasına bak.
 
+## 2026-11-28 — Düzeltme geri alındı: worked_example çarpanı 1,0'a döndü (Seray'ın ikazı, WBS 6.4)
+
+- **Ne yapıldı:** Bir önceki kayıttaki düzeltmem (çarpanı 2,0'a çekmek) yanlıştı, Seray haklı olarak geri
+  çevirdi. İki sorun: (1) iş planındaki H5 testiyle çelişiyordu — "eğitim 1×, test 0,5× ve 2×" kararı var,
+  eğitimde 2,0 kullanmak bu testi bozardı; (2) 2,0 kaynaktan ([51] Sweller & Cooper) çıkan bir sayı değildi,
+  biz varsaydığımız aralığın ([0,5, 2]) en üst ucuydu — sabitlersek tutor örneği sırf biz öyle ayarladığımız
+  için seçer, bu hocanın sorgulayacağı bir döngüsellik olurdu. Çarpan **1,0'a geri alındı** (hint ile eşit);
+  1,0'da çözümlü örneğin (maliyet 1,5) ipucundan (maliyet 1,0) fazla öğretmemesi artık **raporlanacak bir
+  bulgu**, düzeltilecek bir hata değil. Çarpan hâlâ `action_effects` ile ayarlanabilir; sonuçlar 0,5/1,0/2,0
+  için ayrı ayrı koşulup raporlanacak.
+- **Sonuç / dosyalar:** `src/core/simulator_a_bkt.py` (`DEFAULT_ACTION_EFFECTS` geri alındı, yorum satırları
+  gerekçeyle güncellendi). Önceki "dominasyon olmasın" testi kaldırıldı; yerine iki test eklendi: varsayılanın
+  1,0'da kaldığını doğrulayan test, çarpanın `action_effects` ile gerçekten ayarlanabildiğini (0,5 vs 2,0
+  öğrenme hızını değiştiriyor) doğrulayan test. Toplam 60 test geçiyor (1 skip).
+- **Kararlar / açık noktalar:** Nihai çarpan değeri (ya da sabit mi, duyarlılık taraması mı) hâlâ hocaya
+  sorulacak — λ ve eylem maliyetleri ile aynı kategori.
+- **Kimi etkiliyor:** Seray — baseline'lara başlayabilir.
+- **Sıradaki adım:** —
+
 ## 2026-11-28 — worked_example artık hint tarafından domine edilmiyor (WBS 6.4, Seray bulmuş)
 
 - **Ne yapıldı:** Seray, `DEFAULT_ACTION_EFFECTS`'te ipucu ve çözümlü örneğin öğretim çarpanının ikisinin de
