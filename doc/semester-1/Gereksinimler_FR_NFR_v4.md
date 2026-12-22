@@ -117,7 +117,7 @@ v4'te kabul edilmiştir (FR-38, FR-39); NFR-13 hâlâ öneri durumunda.
 | FR-24 | LinUCB ve MaskablePPO; **kabul kriteri: eğitim simülatörleri BKT, PFA ve BKT-PFA karışımını kapsar** — MaskablePPO tarafı (8.2) **ilk eğitim geçişi uygulandı (22 Aralık)**: `src/training/train_ppo.py`, Simülatör A + ActionMasker; maskenin eğitim sırasında gerçekten uygulandığı `get_action_masks()` ile doğrulandı. LinUCB (8.1) henüz yok (Seray'ın işi) | RQ1, H1 | 8.1, 8.2 | UC-05 | 1 |
 | FR-25 | Tek komutla deney (yapılandırma + tohum) | RQ1–RQ3 | 7.3, 8.3 | UC-05 | 1 |
 | FR-26 | Çapraz simülatör matrisi, transfer açığı | RQ2, H2 | D2-13* | UC-05, UC-06 | 2 |
-| FR-27 | Domain randomization ve ablasyonlar; **kabul kriteri: BKT-PFA karışımını da kapsar** | RQ3, H3, H5 | 8.4, 6.4 · DR: D2-13* | UC-05, UC-06 | 1–2 |
+| FR-27 | Domain randomization ve ablasyonlar; **kabul kriteri: BKT-PFA karışımını da kapsar** — **ipucu×çözümlü örnek (K0–K3), tek tek çıkarma ve beklenen/örneklemeli ödül ablasyonları uygulandı (22 Aralık)**: `src/training/ablations.py`, 7 koşul, `FractionTutorEnv`'e `reward_mode` eklendi. Domain randomization (DR) henüz yok (2. dönem) | RQ3, H3, H5 | 8.4, 6.4 · DR: D2-13* | UC-05, UC-06 | 1–2 |
 | FR-35 | LLM yanılgı tutarlılığı ölçümü | RQ4, H4 | D2-12* | UC-06 | 2 |
 | FR-40 | LLM öğrenci şık seçimi ↔ Eedi gerçek dağılımı (onaylı metinde var) | RQ2, RQ4 | D2-12* | UC-06 | 2 |
 | FR-36 | İstatistiksel raporlama | RQ1–RQ4 | 8.3* | UC-06 | 1 |

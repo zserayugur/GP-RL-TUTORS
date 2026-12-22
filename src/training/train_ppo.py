@@ -28,9 +28,18 @@ def _mask_fn(env):
     return env.action_masks()
 
 
-def build_env(profile: str | None = None):
-    """Simulator A, action-masked and wrapped for episode-stat logging (Monitor)."""
-    env = make_env(profile=profile)
+def build_env(
+    profile: str | None = None,
+    action_effects: dict[str, float] | None = None,
+    **env_kwargs,
+):
+    """Simulator A, action-masked and wrapped for episode-stat logging (Monitor).
+
+    `action_effects` and `**env_kwargs` (e.g. reward_mode="sampled") pass
+    straight through to simulator_a_bkt.make_env - this is the hook WBS 8.4's
+    ablations (src/training/ablations.py) use to change what the tutor is
+    trained against without touching the training loop itself."""
+    env = make_env(profile=profile, action_effects=action_effects, **env_kwargs)
     env = ActionMasker(env, _mask_fn)
     return Monitor(env)
 
@@ -41,8 +50,10 @@ def train(
     n_steps: int = 2048,
     batch_size: int = 64,
     out_path: str | None = None,
+    action_effects: dict[str, float] | None = None,
+    **env_kwargs,
 ) -> MaskablePPO:
-    env = build_env()
+    env = build_env(action_effects=action_effects, **env_kwargs)
     model = MaskablePPO(
         "MlpPolicy",
         env,

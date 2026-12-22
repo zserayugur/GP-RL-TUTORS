@@ -75,6 +75,13 @@ ACTION_COST = {
 
 LAMBDA_COST = 0.003  # cost coefficient, rescaled for H=60 (team decision, 18 Kasim)
 
+# WBS 8.4 ablation: "beklenen" (expected, default, FR-22 approved) vs
+# "örneklemeli" (sampled/noisy) training reward. Karar Dokumani: "Beklenen
+# puan kullanmak sonucu değiştiriyor mu, yoksa yalnızca hızlandırıyor mu?"
+REWARD_MODE_EXPECTED = "expected"
+REWARD_MODE_SAMPLED = "sampled"
+REWARD_MODES = (REWARD_MODE_EXPECTED, REWARD_MODE_SAMPLED)
+
 # Skill graph (Seray, Beceri_Grafigi_ve_UseCase_v2): S1=0 .. S6=5.
 # S1 -> S2, S3, S6 ; S4 -> S5. S1 and S4 are root skills (no prerequisite).
 SKILL_PREREQS: dict[int, tuple[int, ...]] = {
@@ -117,6 +124,14 @@ class StudentModel(Protocol):
         for both the pre-test (at reset) and the post-test (at termination)."""
         ...
 
+    def sampled_test_score(self, items_per_skill: int = 2, skills: list[int] | None = None) -> float:
+        """Real, sampled short-answer test score (no expectation taken); does
+        not change the hidden state (FR-17). Only used when reward_mode=
+        "sampled" (WBS 8.4 noisy-vs-expected-reward ablation), and always used
+        for evaluation regardless of reward_mode (onayli metin: 'Değerlendirmede
+        ise gerçek, örneklemeli... test kullanılır')."""
+        ...
+
 
 class FractionTutorEnv(Env):
     """RL environment for selecting the next tutoring action across 6 fraction skills."""
@@ -132,8 +147,12 @@ class FractionTutorEnv(Env):
         last_n_answers: int = LAST_N_ANSWERS_DEFAULT,
         num_misconception_classes: int = NUM_MISCONCEPTION_CLASSES,
         bkt_params: BKTParams | list[BKTParams] | None = None,
+        reward_mode: str = REWARD_MODE_EXPECTED,
     ) -> None:
         super().__init__()
+        if reward_mode not in REWARD_MODES:
+            raise ValueError(f"reward_mode must be one of {REWARD_MODES}, got {reward_mode!r}")
+        self.reward_mode = reward_mode
         self.student_model = student_model
         # Per-skill pre-test accuracy (Karar Dokumani: "Pre-test score", 6 dims).
         # None (default) -> computed fresh from student_model.expected_test_score()
@@ -199,7 +218,7 @@ class FractionTutorEnv(Env):
             self.pretest_scores = self._pretest_scores_override.copy()
         else:
             self.pretest_scores = np.array(
-                [self.student_model.expected_test_score(skills=[k]) for k in range(NUM_SKILLS)],
+                [self._test_score(skills=[k]) for k in range(NUM_SKILLS)],
                 dtype=np.float32,
             )
         self._step_count = 0
@@ -272,10 +291,10 @@ class FractionTutorEnv(Env):
 
         reward = 0.0
         if terminated:
-            # Post-test: same expected-value computation as the pre-test
-            # (FR-22, privileged training). Previously this was never set, so
-            # post == pre and g_norm was always 0 (bug found by Seray, 24 Kasim).
-            self._post_test_score = self.student_model.expected_test_score()
+            # Post-test: same mode (expected/sampled) as the pre-test. Previously
+            # this was never set, so post == pre and g_norm was always 0 (bug
+            # found by Seray, 24 Kasim).
+            self._post_test_score = self._test_score()
             reward = self._terminal_reward() - cost * LAMBDA_COST
         else:
             reward = -cost * LAMBDA_COST
@@ -431,14 +450,20 @@ class FractionTutorEnv(Env):
         skill, action_idx = divmod(action, ACTIONS_PER_SKILL)
         return skill, ACTION_NAMES[action_idx]
 
+    def _test_score(self, skills: list[int] | None = None) -> float:
+        """Dispatches to expected (privileged, default, FR-22) or sampled
+        (noisy, WBS 8.4 ablation) test score, per self.reward_mode. Used for
+        both pre-test (reset) and post-test (termination) so g_norm is never
+        a no-op gain (bug found by Seray, 24 Kasim: post was never computed)."""
+        if self.reward_mode == REWARD_MODE_SAMPLED:
+            return self.student_model.sampled_test_score(skills=skills)
+        return self.student_model.expected_test_score(skills=skills)
+
     def _terminal_reward(self) -> float:
         # Main reward: g_norm = (post - pre) / (1 - pre). pre/post are scalar
         # averages over skills (onayli metin Yontem 2.1: E(s) = (1/K) * sum_k
         # P(dogru | gizli durum, beceri k)), separate from the per-skill
-        # pretest_scores block in the observation. Both come from
-        # student_model.expected_test_score() - pre at reset(), post at
-        # termination in step() - so this is never a no-op gain (bug found by
-        # Seray, 24 Kasim: post was never actually computed before).
+        # pretest_scores block in the observation.
         pre = float(self.pretest_scores.mean())
         post = self._post_test_score if self._post_test_score is not None else pre
         if pre >= 1.0:

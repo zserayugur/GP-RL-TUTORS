@@ -2,6 +2,30 @@
 
 En yeni kayıt en üstte. Biçim için `README.md` dosyasına bak.
 
+## 2026-12-22 — 8.4 Ablasyonlar: K0–K3, tek tek çıkarma, beklenen/örneklemeli ödül
+
+- **Ne yapıldı:** 8.2'nin üzerine 8.4'ü kurdum:
+  - `FractionTutorEnv`'e `reward_mode` parametresi eklendi (`"expected"` varsayılan, `"sampled"` —
+    Karar Dokümanı'ndaki "gürültülü" koşul). Pre/post test hesabı artık bu moda göre
+    `expected_test_score()` ya da `sampled_test_score()`'a yönleniyor. `StudentModel` arayüzüne
+    `sampled_test_score()` eklendi.
+  - `make_env()`/`build_env()`/`train()` artık `action_effects` geçersiz kılmayı destekliyor (K0–K3 ve
+    tek tek çıkarma için gerekli).
+  - `src/training/ablations.py`: 7 koşul tanımlı — K0 (ikisi de kapalı), K1 (yalnız ipucu), K2 (yalnız
+    çözümlü örnek), K3 (ikisi de açık = proje varsayılanı), konu anlatımını çıkarma, yanılgı geri
+    bildirimini çıkarma, örneklemeli ödül. CLI: `python -m src.training.ablations --condition K0_both_off
+    --timesteps ... --seed ...`.
+- **Sonuç / dosyalar:** `src/core/fraction_tutor_env.py`, `src/core/simulator_a_bkt.py` (`make_env`),
+  `src/training/train_ppo.py`, `src/training/ablations.py` (yeni). 2 yeni test dosyası
+  (`tests/test_ablations.py`, `tests/test_fraction_tutor_env.py`'ye eklenenler). Toplam 210 test geçiyor
+  (1 skip). CLI canlı denendi, çalışıyor.
+- **Kararlar / açık noktalar:** H5 (yanlış varsayım testi, eğitim 1×/test 0,5×-2×) ayrı bir eğitim koşulu
+  değil, değerlendirme zamanı karşılaştırması — bu yüzden listede yok, WBS 8.3/değerlendirme kapsamında ele
+  alınacak. Domain randomization (DR) henüz yok (2. dönem, D2-13).
+- **Kimi etkiliyor:** Herkes — RQ1/RQ3 deneyleri bu 7 koşulu kullanabilir.
+- **Sıradaki adım:** Gerçek (kısa değil) eğitim koşuları ile NFR-04 performans ölçümü; H5 değerlendirme
+  karşılaştırması (WBS 8.3 kapsamında).
+
 ## 2026-12-22 — 8.2 MaskablePPO: ilk eğitim geçişi çalışıyor
 
 - **Ne yapıldı:** 7.1 ve 7.3 bitince en acil kalan iş olan 8.2'ye geçtim. `stable-baselines3` ve
