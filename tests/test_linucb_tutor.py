@@ -6,13 +6,7 @@ import pytest
 from src.core.fraction_tutor_env import FINISH_ACTION, MAX_STEPS_H, NUM_ACTIONS, NUM_SKILLS, OBS_DIM
 from src.core.linucb_tutor import LinUCBTutor
 from src.core.run_baselines import run_session
-from src.core.run_linucb import (
-    OBS_PRETEST,
-    SampledPretest,
-    evaluate,
-    make_training_env,
-    train,
-)
+from src.core.run_linucb import evaluate, make_training_env, train
 from src.core.simulator_a_bkt import PROFILES, make_env
 
 ALL_ALLOWED = np.ones(NUM_ACTIONS, dtype=bool)
@@ -156,22 +150,13 @@ def test_act_gets_only_observation_and_mask():
     assert list(inspect.signature(LinUCBTutor.act).parameters) == ["self", "obs", "action_mask"]
 
 
-def test_tutor_sees_a_sampled_pretest_that_is_fixed_in_the_session():
-    tutor = Recorder()
-    train(tutor, make_training_env(), 1, 1_000_000)
-    pretests = np.array(tutor.seen)[:, OBS_PRETEST]
+def test_tutor_learns_from_the_env_observation_unchanged():
+    """The pre-test is sampled once, by the env. Sampling it again here would add noise."""
+    tutor, env = Recorder(), make_training_env()
+    train(tutor, env, 1, 1_000_000)
+    pretests = np.array(tutor.seen)[:, :NUM_SKILLS]
+    assert (pretests == env.pretest_scores).all()
     assert set(pretests.flatten()) <= {0.0, 0.5, 1.0}  # 2 questions per skill
-    assert (pretests == pretests[0]).all()
-
-
-def test_sampled_pretest_changes_only_the_pretest_block():
-    env = make_env()
-    obs, _ = env.reset(seed=3)
-    wrapper = SampledPretest(LinUCBTutor())
-    wrapper.reset(3)
-    seen = wrapper.view(obs)
-    assert np.array_equal(seen[OBS_PRETEST.stop :], obs[OBS_PRETEST.stop :])
-    assert np.array_equal(obs[OBS_PRETEST], env.pretest_scores)  # original untouched
 
 
 def test_untrained_finish_is_allowed_only_after_the_minimum_steps():

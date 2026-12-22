@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from src.core.baseline_tutors import (
+    HELP_LADDER,
     LESSON_PLAN,
     OBS_LAST_ACTION,
     OBS_LAST_ANSWERS,
@@ -18,6 +19,7 @@ from src.core.baseline_tutors import (
 from src.core.fraction_tutor_env import (
     ACTION_COST,
     ACTION_NAMES,
+    ACTIONS_PER_SKILL,
     FINISH_ACTION,
     LAMBDA_COST,
     MAX_STEPS_H,
@@ -105,8 +107,10 @@ def test_works_with_a_student_that_shows_misconceptions(tutor):
     env = FractionTutorEnv(AlwaysWrong())
     for seed in range(20):
         result = run_session(env, tutor, seed)
-    if tutor.name == "rule_based":  # question, feedback, question, feedback, ...
-        assert result.actions[:4] == [action_id(0, "easy_question"), action_id(0, "misconception_feedback")] * 2
+    if tutor.name == "rule_based":  # question on S1, help on S1, question, help, ...
+        assert result.actions[::2] == [action_id(0, "easy_question")] * 30
+        help_actions = {action_id(0, name) for name in (*HELP_LADDER, "misconception_feedback")}
+        assert set(result.actions[1::2]) <= help_actions
 
 
 # -- No access to the hidden state ----------------------------------------------
@@ -169,6 +173,34 @@ def test_rule_help_grows_with_wrong_answers(answers, help_action):
     assert RuleBasedTutor().act(obs, make_mask()) == action_id(0, help_action)
 
 
+@pytest.mark.parametrize(
+    "answers, help_action",
+    [([0, 1, 1], "hint"), ([0, 0, 1], "worked_example"), ([0, 0, 0], "worked_example")],
+)
+def test_rule_skips_a_masked_lecture(answers, help_action):
+    mask = make_mask()
+    mask[[action_id(k, "short_lecture") for k in range(NUM_SKILLS)]] = False
+    obs = make_obs([0.5] * NUM_SKILLS, {0: answers}, last=(0, "easy_question"))
+    assert RuleBasedTutor().act(obs, mask) == action_id(0, help_action)
+
+
+@pytest.mark.parametrize("closed", [("short_lecture",), ("short_lecture", "misconception_feedback")])
+@pytest.mark.parametrize("tutor", all_baselines(), ids=lambda t: t.name)
+def test_sessions_run_with_teaching_actions_closed(tutor, closed):
+    env = make_env()
+    env_mask = env.action_masks
+    closed_ids = [action_id(k, name) for k in range(NUM_SKILLS) for name in closed]
+
+    def mask_with_closed_actions():
+        mask = env_mask()
+        mask[closed_ids] = False
+        return mask
+
+    env.action_masks = mask_with_closed_actions  # env.step checks this mask too
+    for seed in range(50):
+        assert not set(closed_ids) & set(run_session(env, tutor, seed).actions)
+
+
 def test_rule_asks_again_after_helping():
     obs = make_obs([0.5] * NUM_SKILLS, {0: [0]}, last=(0, "hint"))
     assert RuleBasedTutor().act(obs, make_mask()) == action_id(0, "easy_question")
@@ -198,7 +230,10 @@ def test_session_result_adds_up():
     pre = env._pretest_score_for_reward
     post = env.student_model.expected_test_score()
     assert result.gain == pytest.approx((post - pre) / (1 - pre), abs=1e-6)
-    assert result.cost == pytest.approx(NUM_SKILLS * sum(ACTION_COST[a] for a in LESSON_PLAN))
+    # from the actions taken, not from LESSON_PLAN: a masked lecture becomes an easy question
+    assert result.cost == pytest.approx(
+        sum(ACTION_COST[ACTION_NAMES[a % ACTIONS_PER_SKILL]] for a in result.actions if a != FINISH_ACTION)
+    )
     assert result.reward == pytest.approx(result.gain - LAMBDA_COST * result.cost)
     assert sum(action_shares([result]).values()) == pytest.approx(1.0)
 
