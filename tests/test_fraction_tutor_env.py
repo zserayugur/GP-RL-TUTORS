@@ -18,9 +18,11 @@ from src.core.fraction_tutor_env import (
 class FakeStudentModel:
     """Deterministic stand-in for Simulator A/B/C used only in tests."""
 
-    def __init__(self, always_correct: bool = True, test_score: float = 0.5):
+    def __init__(self, always_correct: bool = True, test_score: float = 0.5, sampled_test_score: float | None = None):
         self.always_correct = always_correct
         self.test_score = test_score
+        # Distinct default so tests can tell expected vs sampled apart.
+        self.sampled_test_score_value = test_score if sampled_test_score is None else sampled_test_score
         self.taught: list[tuple[int, str]] = []  # records teach() calls, for assertions
 
     def reset(self, seed=None) -> HiddenState:
@@ -40,6 +42,9 @@ class FakeStudentModel:
 
     def expected_test_score(self, skills: list[int] | None = None) -> float:
         return self.test_score
+
+    def sampled_test_score(self, items_per_skill: int = 2, skills: list[int] | None = None) -> float:
+        return self.sampled_test_score_value
 
 
 def make_env(**kwargs) -> FractionTutorEnv:
@@ -377,4 +382,31 @@ def test_gain_is_nonzero_when_post_test_differs_from_pretest():
     assert terminated is True
     # g_norm = (0.8 - 0.2) / (1 - 0.2) = 0.75, minus a small cost penalty
     assert reward == pytest.approx(0.75, abs=0.01)
+
+
+# -- Reward mode (WBS 8.4 noisy-vs-expected ablation) ---------------------
+
+
+def test_reward_mode_defaults_to_expected():
+    env = make_env()
+    assert env.reward_mode == "expected"
+
+
+def test_invalid_reward_mode_rejected():
+    with pytest.raises(ValueError):
+        FractionTutorEnv(student_model=FakeStudentModel(), reward_mode="nope")
+
+
+def test_expected_mode_uses_expected_test_score():
+    model = FakeStudentModel(test_score=0.3, sampled_test_score=0.9)
+    env = FractionTutorEnv(student_model=model, reward_mode="expected")
+    env.reset(seed=0)
+    assert np.allclose(env.pretest_scores, 0.3)
+
+
+def test_sampled_mode_uses_sampled_test_score():
+    model = FakeStudentModel(test_score=0.3, sampled_test_score=0.9)
+    env = FractionTutorEnv(student_model=model, reward_mode="sampled")
+    env.reset(seed=0)
+    assert np.allclose(env.pretest_scores, 0.9)
 

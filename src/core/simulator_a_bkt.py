@@ -254,12 +254,22 @@ class SimulatorA:
 assert set(DEFAULT_ACTION_EFFECTS) | {"easy_question", "hard_question"} == set(ACTION_NAMES)
 
 
-def make_env(profile: str | None = None, **env_kwargs) -> FractionTutorEnv:
+def make_env(
+    profile: str | None = None,
+    action_effects: dict[str, float] | None = None,
+    **env_kwargs,
+) -> FractionTutorEnv:
     """FractionTutorEnv wired to Simulator A, with the policy-side BKT tracker
     (FR-34) seeded from the fitted L0/T and the multiple-choice G/S instead of
-    the generic uniform placeholder in bkt_tracker.DEFAULT_PARAMS."""
+    the generic uniform placeholder in bkt_tracker.DEFAULT_PARAMS.
+
+    `action_effects` overrides DEFAULT_ACTION_EFFECTS (WBS 8.4 ablations: K0-K3
+    hint/worked_example on-off, one-at-a-time short_lecture/misconception_feedback
+    removal - see src/training/ablations.py). `**env_kwargs` reaches
+    FractionTutorEnv directly, e.g. reward_mode="sampled" for the noisy-reward
+    ablation."""
     return FractionTutorEnv(
-        student_model=SimulatorA(profile=profile),
+        student_model=SimulatorA(profile=profile, action_effects=action_effects),
         bkt_params=TRACKER_BKT_PARAMS,
         **env_kwargs,
     )
