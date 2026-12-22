@@ -2,6 +2,32 @@
 
 En yeni kayıt en üstte. Biçim için `README.md` dosyasına bak.
 
+## 2026-12-23 — Yanılgı geri bildirimi de konu anlatımıyla birlikte koşulsuz kapatıldı (Seray'ın kararı)
+
+- **Ne yapıldı:** Seray, kural tabanlı tutoru kendisi düzeltirken ("worked_example'da dursun" seçeneğini
+  uyguluyor, `baseline_tutors.py`'ye dokunmuyorum) rapor tarafında bir tutarlılık noktası belirledi: rapor
+  konu anlatımı **ve** yanılgı geri bildirimini birlikte "1. dönemde kapalı" sayıyor, ama ortamda yalnızca
+  konu anlatımı (`SHORT_LECTURE_ENABLED`) koşulsuz kapatılmıştı — yanılgı geri bildirimi hâlâ eski koşullu
+  kuralla (bilinen bir yanılgıya bağlı bekleyen yanlış cevap varsa açık) çalışıyordu.
+  - `src/core/fraction_tutor_env.py`: `MISCONCEPTION_FEEDBACK_ENABLED = False` eklendi, `SHORT_LECTURE_ENABLED`
+    ile birebir aynı desen. `action_masks()`'te eski koşullu kural artık yalnızca bayrak `True` iken çalışıyor;
+    `False` iken (şimdilik) her beceride koşulsuz maskeleniyor.
+  - Tutor tarafında hiçbir değişiklik gerekmedi — Seray'ın PR #18'deki genel maskelenmiş-eylem-atlama mantığı
+    (`RuleBasedTutor`, `FixedCurriculumTutor`) herhangi bir kapalı eylemi zaten doğru ele alıyor.
+  - Testler: `test_misconception_feedback_opens_after_wrong_answer` (eski koşullu davranışı varsayıyordu)
+    `test_misconception_feedback_opens_after_wrong_answer_once_reenabled(monkeypatch)` olarak 2. dönem için
+    uykuda kalan yola taşındı (`SHORT_LECTURE_ENABLED` testleriyle aynı desen); yeni
+    `test_misconception_feedback_is_unconditionally_masked_in_semester_1` eklendi.
+  - `doc/semester-1/Gereksinimler_FR_NFR_v4.md` v8→v9, `doc/architecture/Mimari_Tasarim_v2.md` v11→v12.
+- **Sonuç / dosyalar:** `src/core/fraction_tutor_env.py`, `tests/test_fraction_tutor_env.py`,
+  `Gereksinimler_FR_NFR_v4.md`, `Mimari_Tasarim_v2.md`. 293 test geçiyor (1 skip, +1'den çünkü 2 eski test
+  yerine 3 yeni test geldi).
+- **Kararlar / açık noktalar:** —
+- **Kimi etkiliyor:** Seray — kural tabanlı tutorunu düzeltirken `misconception_feedback`'in artık
+  koşulsuz maskeli olduğunu (eski "bekleyen yanlış cevap" koşulunu beklemeden) bilmesi gerekiyor; ama
+  PR #18'deki genel mantık zaten bunu kapsıyor, ekstra bir şey yapması gerekmez.
+- **Sıradaki adım:** Maske main'e girince uzun PPO eğitimine (WBS 8.2) başlıyorum.
+
 ## 2026-12-23 — K0–K3 tanımı tek kaynağa indirgendi (Seray'ın notu)
 
 - **Ne yapıldı:** Seray fark etti: K0–K3 (ipucu×çözümlü örnek 2×2) iki ayrı yerde tanımlıydı —
