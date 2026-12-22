@@ -2,6 +2,27 @@
 
 En yeni kayıt en üstte. Biçim için `README.md` dosyasına bak.
 
+## 2026-12-23 — Konu anlatımı koşulsuz kapatıldı (PR #18'le çakışma, Seray'ın çözümü üzerine yeniden yapıldı)
+
+- **Ne yapıldı:** Önceki turda `baseline_tutors.py`'yi de değiştirerek (HELP_LADDER'ı kısaltarak) short_lecture'ı
+  kapatmıştım. Push edince Seray'ın PR #18'inin (`seray/tutor-uyum`) **aynı sorunu zaten çok daha iyi çözdüğünü**
+  gördüm: `RuleBasedTutor`'ın yardım merdiveni artık maskelenmiş herhangi bir adımı genel olarak atlıyor
+  (`HELP_LADDER`'ı değiştirmeden), `FixedCurriculumTutor` zaten yedek mekanizmaya sahipti, ve
+  `test_sessions_run_with_teaching_actions_closed` testiyle bunu tüm baseline'lar için doğrulamış. Ayrıca
+  benim daha önce işaret ettiğim `SampledPretest` çifte-örnekleme sorununu da kaldırmış.
+  - Dalımı (`irem/konu-anlatimi-kapat`) `origin/main`'e sıfırlayıp **yalnızca gerçekten yeni olan kısmı**
+    yeniden ekledim: `fraction_tutor_env.py`'deki `SHORT_LECTURE_ENABLED = False` bayrağı ve maskeleme.
+    `baseline_tutors.py`'ye hiç dokunmadım — Seray'ın çözümü zaten her türlü maskelemeye dayanıklı.
+  - Yalnızca kendi iki testimi (`fraction_tutor_env`'in kendi maskesini test eden) güncellemem gerekti;
+    Seray'ın hiçbir testi etkilenmedi.
+- **Sonuç / dosyalar:** `src/core/fraction_tutor_env.py`, `tests/test_fraction_tutor_env.py` (2 test). Toplam
+  292 test geçiyor (1 skip). Kural tabanlı tutor ile canlı doğrulandı — `HELP_LADDER` değişmeden
+  (`hint, worked_example, short_lecture`), short_lecture hiç seçilmiyor.
+- **Kararlar / açık noktalar:** —
+- **Kimi etkiliyor:** Kimseyi olumsuz etkilemiyor — Seray'ın PR #18'i üzerine temiz şekilde kuruldu, onun
+  dosyasına dokunmadım.
+- **Sıradaki adım:** —
+
 ## 2026-12-23 — Örnek tutarlılığı düzeltildi: aynı öğrenciye iki farklı ön test puanı verilmiyor artık (Seray bulmuş)
 
 - **Ne yapıldı:** Seray, `reward_mode="sampled"` iken gözlemdeki ön test ile ödüldeki ön testin **ayrı ayrı**

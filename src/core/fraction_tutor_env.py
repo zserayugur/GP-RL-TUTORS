@@ -92,6 +92,15 @@ SKILL_PREREQS: dict[int, tuple[int, ...]] = {
 }
 PREREQ_MASTERY_THRESHOLD = 0.6  # team proposal (Karar Dokumani Gozlem/Eylem/Odul); pending hoca confirmation
 
+# Report (GP-1): "1. donemde kapali" for short_lecture - no real lecture
+# content has been written yet (WBS 5.2). Action space stays 37 either way
+# (Seray/UC-03 alt. flow 1b); flip to True once content exists (semester 2).
+# Tutors already handle an arbitrary closed action gracefully (Seray,
+# PR #18 seray/tutor-uyum: RuleBasedTutor's ladder, FixedCurriculumTutor's
+# fallback, test_sessions_run_with_teaching_actions_closed) - this flag just
+# makes that the actual, permanent masking state instead of a test-only one.
+SHORT_LECTURE_ENABLED = False  # fix, 23 Aralik: code allowed it, report didn't
+
 
 @dataclass
 class HiddenState:
@@ -353,9 +362,14 @@ class FractionTutorEnv(Env):
             if self._current_misconception[skill] < 0:
                 mask[base + misconception_feedback_idx] = False
 
-        # No repeating short_lecture back-to-back on the same skill.
-        if self._last_action_name == "short_lecture":
-            mask[self._last_action_skill * ACTIONS_PER_SKILL + short_lecture_idx] = False
+        if SHORT_LECTURE_ENABLED:
+            # No repeating short_lecture back-to-back on the same skill.
+            if self._last_action_name == "short_lecture":
+                mask[self._last_action_skill * ACTIONS_PER_SKILL + short_lecture_idx] = False
+        else:
+            # 1. donem: no lecture content yet (see SHORT_LECTURE_ENABLED).
+            for skill in range(NUM_SKILLS):
+                mask[skill * ACTIONS_PER_SKILL + short_lecture_idx] = False
 
         # TODO: mask an action once its item-bank pool is exhausted for a
         # skill/difficulty (needs WBS 5.2 item bank; not available yet).

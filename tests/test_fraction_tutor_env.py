@@ -197,8 +197,10 @@ def test_prerequisite_mask_opens_dependent_skill_once_threshold_met():
     env.reset(seed=0)
     set_tracker_belief(env, 0, 0.7)  # S1 above 0.6 threshold
     mask = env.action_masks()
-    # S2 open except misconception_feedback (no outstanding wrong answer yet)
-    assert mask[1 * 6 : 1 * 6 + 5].all()
+    # S2 open except short_lecture (semester-1 closed) and misconception_feedback
+    # (no outstanding wrong answer yet).
+    assert mask[1 * 6 : 1 * 6 + 4].all()
+    assert mask[1 * 6 + 4] == False
     assert mask[1 * 6 + 5] == False
 
 
@@ -262,7 +264,27 @@ def test_last_action_block_reflects_finish():
     assert block[LAST_ACTION_TYPE_DIM:].sum() == 0.0  # no skill bit for finish
 
 
-def test_short_lecture_cannot_repeat_back_to_back():
+def test_short_lecture_is_unconditionally_masked_in_semester_1():
+    """Report says short_lecture is closed in semester 1 (no lecture content
+    yet, WBS 5.2); fix 23 Aralik. Tutors are already robust to this (Seray,
+    PR #18 seray/tutor-uyum) - this test is about the env's own mask."""
+    import src.core.fraction_tutor_env as env_module
+
+    assert env_module.SHORT_LECTURE_ENABLED is False
+    env = make_env()
+    env.reset(seed=0)
+    set_tracker_belief(env, 0, 0.9)
+    mask = env.action_masks()
+    for skill in range(NUM_SKILLS):
+        assert mask[skill * 6 + 4] == False, f"short_lecture should be masked for skill {skill}"
+
+
+def test_short_lecture_repeat_rule_still_works_once_reenabled(monkeypatch):
+    """Dormant code path for semester 2, once SHORT_LECTURE_ENABLED flips back
+    to True: short_lecture still can't repeat back-to-back on the same skill."""
+    import src.core.fraction_tutor_env as env_module
+
+    monkeypatch.setattr(env_module, "SHORT_LECTURE_ENABLED", True)
     env = make_env()
     env.reset(seed=0)
     set_tracker_belief(env, 0, 0.9)
