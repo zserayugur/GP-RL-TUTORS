@@ -2,6 +2,46 @@
 
 En yeni kayıt en üstte. Biçim için `README.md` dosyasına bak.
 
+## 2026-12-22 — 8.2 MaskablePPO: ilk eğitim geçişi çalışıyor
+
+- **Ne yapıldı:** 7.1 ve 7.3 bitince en acil kalan iş olan 8.2'ye geçtim. `stable-baselines3` ve
+  `sb3-contrib` kuruldu. Simülatör A, sb3-contrib'in standart `ActionMasker` sarmalayıcısıyla MaskablePPO'ya
+  bağlandı (`src/training/train_ppo.py`, CLI: `python -m src.training.train_ppo --timesteps ... --seed ...`).
+  Maskenin eğitim sırasında **gerçekten** uygulandığını (sessizce atlanmadığını) `get_action_masks()` ile
+  ayrıca doğruladım — bu, ablasyon/deney tasarımının geçerliliği için kritik bir kontrol.
+- **Sonuç / dosyalar:** `src/training/train_ppo.py` (yeni), `tests/test_train_ppo.py` (2 duman testi — tam
+  yakınsama testi değil, boru hattının çökmeden çalıştığını doğruluyor). `requirements.txt`'e
+  stable-baselines3==2.9.2, sb3-contrib==2.9.2 eklendi. Toplam 65 test geçiyor (1 skip).
+- **Kararlar / açık noktalar:** Bu ilk geçiş — tek komutla deney/yapılandırma sistemi (FR-25), tohum taraması
+  ve gerçek eğitim süresi/performans ölçümü (NFR-04, "100 bin adım < 30 dk") henüz yok, WBS 7.3/8.3 kapsamında
+  ekipçe genişletilecek.
+- **Kimi etkiliyor:** Herkes — RQ1 deneyleri ve 8.4 ablasyonları artık bu betik üzerine kurulabilir.
+- **Sıradaki adım:** 8.4 ablasyonları (K0–K3, beklenen/örneklemeli ödül) için `train_ppo.py`'yi
+  yapılandırılabilir hâle getirmek; gerçek bir eğitim koşusuyla NFR-04'ü ölçmek.
+
+## 2026-12-22 — 7.1 doğrulandı, 7.3 tekrarlanabilirlik kurulumu tamamlandı (NFR-01)
+
+- **Ne yapıldı:** Ekip durum raporunda 7.1 ("ödül bağlanacak") hâlâ ◐ görünüyordu; kontrol ettim, 28
+  Kasım'daki düzeltme (expected_test_score/teach bağlantısı) zaten main'de ve çalışıyor — rapor güncel
+  değilmiş. Asıl eksik olan 7.3'teki tekrarlanabilirlik kurulumuydu, onu tamamladım:
+  - `gymnasium.utils.env_checker.check_env` ile ortamı resmi kontrolden geçirdim (onaylı metnin "environment
+    checker" şartı). İki şey buldu: (1) gözlem sınırları -inf/+inf'ti, oysa her bileşen gerçekten [0,1]
+    aralığında — `observation_space` artık `low=0, high=1` (daha doğru, PPO için de daha iyi); (2) checker
+    `action_space.sample()` ile maskeyi hesaba katmadan rastgele eylem seçiyor, bizim ortam maskelenmiş
+    eylemde kasıtlı olarak hata fırlatıyor — bu bir hata değil, **rastgele baseline'ın da maskeyi kullanması
+    gerektiğinin kanıtı**. Checker'ı maske-farkında örneklemeyle geçirdim, kalıcı test olarak eklendi.
+  - Tam-pipeline tekrarlanabilirlik testi: aynı tohumla 60 adımlık bir oturum (Simülatör A + izleyici dahil)
+    iki kez çalıştırılıyor, eylemler/ödüller/gözlemler birebir aynı çıkıyor mu diye doğrulanıyor.
+  - `requirements.txt`'teki `>=` sınırları tam sürüme sabitlendi (gymnasium 1.4.0, numpy 2.5.5, pytest 9.2.0) —
+    yoksa ileride bir sürüm güncellemesi "aynı tohum, farklı sonuç" riskine yol açabilirdi.
+- **Sonuç / dosyalar:** `src/core/fraction_tutor_env.py` (`observation_space` düzeltildi), `requirements.txt`,
+  `tests/test_env_checker.py` (yeni, 3 test). Toplam 63 test geçiyor (1 skip). `Gereksinimler_FR_NFR_v4.md`
+  NFR-01 satırı güncellendi.
+- **Kararlar / açık noktalar:** —
+- **Kimi etkiliyor:** Seray — rastgele baseline'ı (FR-23) yazarken `env.action_masks()` ile filtrelemeli,
+  `action_space.sample()`'ı doğrudan kullanmamalı.
+- **Sıradaki adım:** 8.2 MaskablePPO (sb3-contrib kurulumu ve ilk eğitim denemesi).
+
 ## 2026-11-28 — Düzeltme geri alındı: worked_example çarpanı 1,0'a döndü (Seray'ın ikazı, WBS 6.4)
 
 - **Ne yapıldı:** Bir önceki kayıttaki düzeltmem (çarpanı 2,0'a çekmek) yanlıştı, Seray haklı olarak geri
