@@ -2,6 +2,33 @@
 
 En yeni kayıt en üstte.
 
+## 2026-12-22 — Ön/son test soruları taslağı (WBS 5.2)
+
+- **Ne yapıldı:** Kısa cevaplı 48 test sorusu yazıldı: 6 beceri, beceri başına 4 çift. Çiftin iki sorusu aynı biçimde ve zorlukta, sayıları farklı (biri ön test, biri son test için).
+- **Sonuç / dosyalar:** `src/data_prep/draft_test_items.py`, `data/processed/test_items_draft.json`, `tests/test_test_items.py` (50 test; cevaplar soru metninden bağımsız olarak yeniden çözülüyor, öğretim taslaklarıyla çakışma yok).
+- **Kararlar / açık noktalar:** Taslak, durum `pending`. Eşit değerler aynı cevap sayıldığı için (UC-21) "sadeleştirin" türü soru yazılmadı. `known_wrong_answers` (yanlış değer → yanılgı) için SQLite şemasında henüz tablo yok.
+- **Kimi etkiliyor:** 6.3 kısa cevap puanlamasını yazacak kişi.
+- **Sıradaki adım:** Gözden geçirme; onaylanan soruları SQLite bankasına yükleme.
+
+## 2026-12-22 — Eksik öğretim soruları taslağı (WBS 5.2)
+
+- **Ne yapıldı:** S2 (12), S4 (8) ve S5 (8) için eksik sorular yazıldı; S1'in 17 taslağıyla toplam 45 oldu. Onaylanırsa her beceri en az 20 kullanılabilir soruya ulaşır. Her yanlış şık bir Eedi yanılgısına bağlı. S1'de bir taslak Eedi sorusuyla aynıydı (2/7 = 6/?), değiştirildi.
+- **Sonuç / dosyalar:** `src/data_prep/draft_team_items.py`, `data/processed/team_items_draft.json`, `tests/test_team_items.py` (47 test; cevaplar soru metninden bağımsız olarak yeniden çözülüyor).
+- **Kararlar / açık noktalar:** Taslakları yapay zekâ yazdı, durum `pending`; ekip onayı olmadan deneyde kullanılmaz. Kolay/zor etiketi geçici kurala göre verildi. Onaylanan sorular henüz SQLite bankasına yüklenmiyor.
+- **Kimi etkiliyor:** İrem (soru havuzu tükenince eylem maskesi), Elifnaz (LLM öğrenci bu soruları kullanabilir).
+- **Sıradaki adım:** Gözden geçirme; sonra kısa cevaplı ön/son test soruları.
+
+## 2026-12-22 — Üç baseline tutor (WBS 7.2)
+
+- **Ne yapıldı:** Sabit müfredat, rastgele ve kural tabanlı tutor yazıldı. Üçü de yalnızca gözlemi ve eylem maskesini alıyor, gizli durumu görmüyor. Kural tabanlı tutor, BKT izleyicisinin ustalık tahminiyle çalışıyor (mastery learning, eşik 0,95 [10]): beceri öğrenilene kadar soru, yanlışta sırayla ipucu, çözümlü örnek, anlatım.
+- **Sonuç / dosyalar:** `src/core/baseline_tutors.py`, `src/core/run_baselines.py`, `tests/test_baseline_tutors.py` (35 test); `src/core/simulator_a_bkt.py` ve `tests/test_simulator_a_bkt.py` (izleyici). Simülatör A, 1.000 öğrenci, çarpan 1,0, ön sonuç (g_norm / maliyet): sabit 0,260 / 72,0; rastgele 0,123 / 34,6; kural tabanlı 0,304 / 58,2. Çarpan 0,5 ve 2,0'da sıralama aynı.
+- **Kararlar / açık noktalar:**
+  - **Karar (Seray, 22 Aralık):** BKT izleyicisi artık çoktan seçmeli G/S kullanıyor (`make_env()`, `TRACKER_BKT_PARAMS`), çünkü oturumdaki sorular çoktan seçmeli. Eskiden kısa cevap G/S kullanıyordu (S1'de G 0,40 yerine 0,08) ve ustalığı fazla erken ilan ediyordu; o ayarda kural tabanlı tutor 0,243 / 54,4 idi (`--tracker short_answer`).
+  - Varsayım (onay bekliyor): sabit ders planının sırası, zor soru eşiği 0,80, yardım sırası. Sonuca bakarak ayarlanmadı.
+  - Çarpan: İrem çözümlü örneğin varsayılanını 1,0'da bıraktı (22 Aralık), yukarıdaki sonuçlar da 1,0 ile alındı.
+- **Kimi etkiliyor:** İrem: `simulator_a_bkt.py` değişti, izleyici PPO'nun gözlemini de etkiler.
+- **Sıradaki adım:** 8.1 LinUCB.
+
 ## 2026-11-28 — Use case belgesi: öğrenci
 
 - **Ne yapıldı:** `doc/diagrams/use-case/01_student.puml` (diyagram) ve `student_use_cases.md` yazıldı. UC-01–UC-04, v2 belgesindeki senaryolardan İngilizceye çevrilip ortak tablo biçimine getirildi. v4'te numarasız olan iki ortak alt use case numaralandı: UC-20 (cevabı değerlendirme ve gözlemi güncelleme, UC-03 içerir) ve UC-21 (kısa cevabı puanlama ve yanılgı eşleme, UC-02 ve UC-04 içerir).
