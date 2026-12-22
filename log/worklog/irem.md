@@ -2,6 +2,23 @@
 
 En yeni kayıt en üstte. Biçim için `README.md` dosyasına bak.
 
+## 2026-12-23 — Örnek tutarlılığı düzeltildi: aynı öğrenciye iki farklı ön test puanı verilmiyor artık (Seray bulmuş)
+
+- **Ne yapıldı:** Seray, `reward_mode="sampled"` iken gözlemdeki ön test ile ödüldeki ön testin **ayrı ayrı**
+  örneklendiğini fark etti — aynı öğrenci için iki bağımsız (ve birbirinden farklı olabilecek) ön test sonucu
+  üretiliyordu, oysa gerçekte tek bir test uygulanır. Düzeltildi: `reward_mode="sampled"` iken ödülün ön test
+  referansı artık gözlemde zaten çekilmiş olan örneklemin ortalamasını (`self.pretest_scores.mean()`)
+  kullanıyor, ikinci bir `sampled_test_score()` çağrısı yapmıyor. `reward_mode="expected"` değişmedi (zaten
+  kasıtlı olarak farklı bir mekanizma — ayrıcalıklı/beklenen değer).
+- **Sonuç / dosyalar:** `src/core/fraction_tutor_env.py` (`reset()`). Değişken döndüren sahte modelle
+  hedefli yeni bir test eklendi (`test_sampled_mode_reuses_the_observations_pretest_draw_not_a_fresh_one`).
+  Toplam 283 test geçiyor (1 skip). Gerçek Simülatör A ile doğrulandı.
+- **Kararlar / açık noktalar:** Seray'ın iki sorusuna cevap verdim (ayrı not): gamma zaten merge edildi
+  (PR #17); konu anlatımını kapatmaya prensipte katılıyorum ama onun `HELP_LADDER`'ını da güncellemesi
+  gerekiyor, birlikte koordine edilmeli.
+- **Kimi etkiliyor:** Seray — K0–K3/LinUCB sonuçlarını yeniden alırken bu düzeltme de dahil olmalı.
+- **Sıradaki adım:** Konu anlatımı kararı netleşince uygulamak.
+
 ## 2026-12-23 — LinUCB merge sonrası: gamma düzeltildi, bir test düzeltildi, iki açık nokta bulundu
 
 - **Ne yapıldı:** Seray'ın LinUCB'si (PR #15) merge edildi, sızıntı düzeltme dalıma aldım.

@@ -233,11 +233,17 @@ class FractionTutorEnv(Env):
                 dtype=np.float32,
             )
             # Reward's pre-test (FR-22, privileged training - separate from the
-            # observation above): follows reward_mode (expected by default,
-            # sampled for the WBS 8.4 noisy-reward ablation). Bug found by
-            # Seray (24 Kasim): this was never actually called, so gain was
-            # always ~0.
-            self._pretest_score_for_reward = self._test_score()
+            # observation above): follows reward_mode. In "expected" mode
+            # (default) it is the privileged expected-value computation, a
+            # second, independent quantity from the observation above. In
+            # "sampled" mode it must be THE SAME real test already drawn for
+            # the observation, not a second independent sample of the same
+            # student (bug found by Seray, 23 Aralik: a fresh sampled_test_score()
+            # call here would give one student two different pre-test scores).
+            if self.reward_mode == REWARD_MODE_SAMPLED:
+                self._pretest_score_for_reward = float(self.pretest_scores.mean())
+            else:
+                self._pretest_score_for_reward = self._test_score()
         self._step_count = 0
         self._correct_counts[:] = 0
         self._incorrect_counts[:] = 0
