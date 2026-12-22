@@ -1,9 +1,21 @@
-# Sistem Mimarisi ve Ödünleşimler (WBS 4.3) — v7
+# Sistem Mimarisi ve Ödünleşimler (WBS 4.3) — v8
 
-*Do RL Tutors Generalize? · Hazırlayan: İrem · v7, 28 Kasım 2026 · Temel: İzlenebilirlik/Mimari taslağı v3 (18 Kasım),
+*Do RL Tutors Generalize? · Hazırlayan: İrem · v8, 23 Aralık 2026 · Temel: İzlenebilirlik/Mimari taslağı v3 (18 Kasım),
 onaylı TÜBİTAK metni (Şekil 1), Karar Dokümanı (Gözlem/Eylem/Ödül), Seray'ın Beceri Grafiği ve Use Case belgesi v2,
 24 Kasım danışman görüşmesi (FR-22 onayı), Seray'ın 25 Kasım'da bulduğu "son eylem" eksikliği,
-25 Kasım açık-nokta gözden geçirmesi, 28 Kasım gözlem blok yapısı düzeltmesi, 28 Kasım ödül hesabı düzeltmesi.*
+25 Kasım açık-nokta gözden geçirmesi, 28 Kasım gözlem blok yapısı düzeltmesi, 28 Kasım ödül hesabı düzeltmesi,
+23 Aralık gözlemdeki bilgi sızıntısı düzeltmesi (Seray bulmuş, NFR-02).*
+
+## v7 → v8 değişikliği: gözlemdeki bilgi sızıntısı düzeltildi (Seray bulmuş, NFR-02 ihlali)
+
+Katman 3'teki gözlemin "ön test" bloğu, gizli durumdan hesaplanan `expected_test_score()`'u kullanıyordu —
+yani politika, öğrencinin gerçek bilgi düzeyinin düzgün/yumuşak bir fonksiyonunu dolaylı olarak görüyordu.
+Bu, onaylı metnin "gizli durum politikanın gözlemine asla verilmez" kuralını ihlal ediyordu; önceki sızıntı
+testlerimiz (`HiddenState` alanlarının birebir aynısını arıyordu) bunu yakalayamamıştı çünkü sızıntı türetilmiş
+bir değer üzerindendi, ham gizli durum değeri üzerinden değil. Düzeltildi: gözlemdeki ön test artık her zaman
+`sampled_test_score()` (gerçek, örneklenmiş, beceri başına 2 soru) kullanıyor; ödül hesabındaki ön test ayrı
+bir değişkende (`_pretest_score_for_reward`) tutulup `reward_mode`'a göre hesaplanıyor. Bu ikisinin birbirinden
+bağımsız olduğunu doğrulayan yeni testler eklendi.
 
 ## v6 → v7 değişikliği: ödül hesabındaki kritik hata düzeltildi (Seray bulmuş)
 
