@@ -101,6 +101,14 @@ PREREQ_MASTERY_THRESHOLD = 0.6  # team proposal (Karar Dokumani Gozlem/Eylem/Odu
 # makes that the actual, permanent masking state instead of a test-only one.
 SHORT_LECTURE_ENABLED = False  # fix, 23 Aralik: code allowed it, report didn't
 
+# Report counts misconception_feedback closed alongside short_lecture for
+# semester 1 (no misconception-feedback content written yet either, WBS
+# 5.2/5.4) - same reasoning and same fix pattern as SHORT_LECTURE_ENABLED
+# above (Seray, 23 Aralik). Action space stays 37; flip to True once content
+# exists (semester 2), which re-enables the original per-outstanding-wrong-
+# answer rule below instead of this unconditional mask.
+MISCONCEPTION_FEEDBACK_ENABLED = False
+
 
 @dataclass
 class HiddenState:
@@ -358,8 +366,9 @@ class FractionTutorEnv(Env):
                 continue
 
             # Misconception feedback only valid with an outstanding wrong answer
-            # tied to a known misconception for this skill.
-            if self._current_misconception[skill] < 0:
+            # tied to a known misconception for this skill (semester-2 rule,
+            # dormant while MISCONCEPTION_FEEDBACK_ENABLED is False).
+            if MISCONCEPTION_FEEDBACK_ENABLED and self._current_misconception[skill] < 0:
                 mask[base + misconception_feedback_idx] = False
 
         if SHORT_LECTURE_ENABLED:
@@ -370,6 +379,12 @@ class FractionTutorEnv(Env):
             # 1. donem: no lecture content yet (see SHORT_LECTURE_ENABLED).
             for skill in range(NUM_SKILLS):
                 mask[skill * ACTIONS_PER_SKILL + short_lecture_idx] = False
+
+        if not MISCONCEPTION_FEEDBACK_ENABLED:
+            # 1. donem: no misconception-feedback content yet (see
+            # MISCONCEPTION_FEEDBACK_ENABLED).
+            for skill in range(NUM_SKILLS):
+                mask[skill * ACTIONS_PER_SKILL + misconception_feedback_idx] = False
 
         # TODO: mask an action once its item-bank pool is exhausted for a
         # skill/difficulty (needs WBS 5.2 item bank; not available yet).

@@ -1,11 +1,23 @@
-# Sistem Mimarisi ve Ödünleşimler (WBS 4.3) — v11
+# Sistem Mimarisi ve Ödünleşimler (WBS 4.3) — v12
 
-*Do RL Tutors Generalize? · Hazırlayan: İrem · v11, 23 Aralık 2026 · Temel: İzlenebilirlik/Mimari taslağı v3 (18 Kasım),
+*Do RL Tutors Generalize? · Hazırlayan: İrem · v12, 23 Aralık 2026 · Temel: İzlenebilirlik/Mimari taslağı v3 (18 Kasım),
 onaylı TÜBİTAK metni (Şekil 1), Karar Dokümanı (Gözlem/Eylem/Ödül), Seray'ın Beceri Grafiği ve Use Case belgesi v2,
 24 Kasım danışman görüşmesi (FR-22 onayı), Seray'ın 25 Kasım'da bulduğu "son eylem" eksikliği,
 25 Kasım açık-nokta gözden geçirmesi, 28 Kasım gözlem blok yapısı düzeltmesi, 28 Kasım ödül hesabı düzeltmesi,
 23 Aralık gözlemdeki bilgi sızıntısı düzeltmesi (Seray bulmuş, NFR-02), 23 Aralık gamma düzeltmesi,
-23 Aralık örnek tutarlılığı düzeltmesi (Seray bulmuş), 23 Aralık konu anlatımı kapatma (kod/rapor tutarsızlığı).*
+23 Aralık örnek tutarlılığı düzeltmesi (Seray bulmuş), 23 Aralık konu anlatımı kapatma (kod/rapor tutarsızlığı),
+23 Aralık yanılgı geri bildirimi de koşulsuz kapatıldı (Seray'ın notu).*
+
+## v11 → v12 değişikliği: yanılgı geri bildirimi (misconception_feedback) de koşulsuz kapatıldı
+
+Aynı tutarsızlık konu anlatımıyla sınırlı değilmiş: rapor "1. dönemde kapalı" derken ikisini birlikte
+kastediyor (ikisi de WBS 5.2/5.4 içeriği henüz yazılmamış öğretim eylemleri), ama kod yalnızca konu
+anlatımını koşulsuz kapatmıştı — yanılgı geri bildirimi hâlâ eski koşullu kuralla (bilinen bir yanılgıya
+bağlı bekleyen yanlış cevap varsa açık) çalışıyordu. `MISCONCEPTION_FEEDBACK_ENABLED = False` eklendi,
+`SHORT_LECTURE_ENABLED` ile tamamen aynı desen: eylem uzayı 37 kalıyor, 2. dönemde içerik hazır olunca
+`True` yapılınca eski koşullu kural (`_current_misconception[skill] < 0` kontrolü) geri devreye giriyor.
+Tutor tarafında yine değişiklik gerekmedi — aynı genel maskelenmiş-eylem-atlama mantığı (Seray, PR #18)
+burada da geçerli.
 
 ## v10 → v11 değişikliği: konu anlatımı (short_lecture) koşulsuz kapatıldı
 

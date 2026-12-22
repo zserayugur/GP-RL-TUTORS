@@ -1,10 +1,19 @@
-# Gereksinimler ve İzlenebilirlik (WBS 4.1) — v8
+# Gereksinimler ve İzlenebilirlik (WBS 4.1) — v9
 
-*Do RL Tutors Generalize? · Hazırlayan: İrem · v8, 28 Kasım 2026 · Temel: İzlenebilirlik taslağı v3 (18 Kasım),
+*Do RL Tutors Generalize? · Hazırlayan: İrem · v9, 23 Aralık 2026 · Temel: İzlenebilirlik taslağı v3 (18 Kasım),
 onaylı TÜBİTAK metni, GP-1 iş planı v5, Seray'ın Beceri Grafiği ve Use Case belgesi v2, Karar Dokümanı
 (Gözlem/Eylem/Ödül), 18 Kasım danışman toplantısı tutanağı, 24 Kasım danışman görüşmesi (FR-22 onayı),
 Seray'ın 25 Kasım'da bulduğu "son eylem" eksikliği, 25 Kasım açık-nokta gözden geçirmesi (§2),
-28 Kasım gözlem blok yapısı düzeltmesi.*
+28 Kasım gözlem blok yapısı düzeltmesi, 23 Aralık konu anlatımı + yanılgı geri bildirimi kapatma
+(kod/rapor tutarsızlığı, Seray).*
+
+## v8 → v9 değişikliği: yanılgı geri bildirimi de konu anlatımıyla birlikte kapatıldı
+
+Rapor ikisini birlikte 1. dönem için kapalı sayıyor (ikisi de henüz içeriği yazılmamış öğretim eylemleri,
+WBS 5.2/5.4); kod yalnızca konu anlatımını (`SHORT_LECTURE_ENABLED`) koşulsuz kapatmıştı, yanılgı geri
+bildirimi hâlâ eski koşullu kurala (yalnızca bilinen bir yanılgıya bağlı bekleyen yanlış cevap varsa açık)
+göre çalışıyordu. `MISCONCEPTION_FEEDBACK_ENABLED = False` eklendi, aynı desen: eylem uzayı 37 kalıyor,
+içerik hazır olunca 2. dönemde eski koşullu kural geri açılacak (bkz. `doc/architecture/Mimari_Tasarim_v2.md`).
 
 ## v7 → v8 değişikliği: gözlem blokları Karar Dokümanı'nın beceri-bazlı tasarımına göre düzeltildi
 
@@ -102,7 +111,7 @@ v4'te kabul edilmiştir (FR-38, FR-39); NFR-13 hâlâ öneri durumunda.
 |---|---|---|---|---|---|
 | FR-18 | Gymnasium arayüzü (reset/step) | RQ1 | 7.1 | — | 1 |
 | FR-19 | Eylem uzayı Discrete(37) | RQ1, H5 | 7.1, 6.4* | UC-03 | 1–2 |
-| FR-20 | Eylem maskesi — **uygulandı** (ön koşul eşiği 0,6; yanılgı geri bildirimi; tekrarlayan konu anlatımı) — **düzeltme (23 Aralık, kod/rapor tutarsızlığı):** konu anlatımı artık 1. dönem için **koşulsuz kapalı** (`SHORT_LECTURE_ENABLED=False`), rapordaki "1. dönemde kapalı" ifadesiyle uyumlu; eylem uzayı 37 kalıyor. Baseline tutor'lar bunu zaten güvenle atlıyor (Seray, PR #18 — `HELP_LADDER` değişmedi, genel maskelenmiş-adım-atlama mantığı sayesinde) | RQ1 | 7.1 | UC-03 | 1 |
+| FR-20 | Eylem maskesi — **uygulandı** (ön koşul eşiği 0,6; yanılgı geri bildirimi; tekrarlayan konu anlatımı) — **düzeltme (23 Aralık, kod/rapor tutarsızlığı):** konu anlatımı **ve** yanılgı geri bildirimi artık 1. dönem için **koşulsuz kapalı** (`SHORT_LECTURE_ENABLED=False`, `MISCONCEPTION_FEEDBACK_ENABLED=False`), rapordaki "1. dönemde kapalı" ifadesiyle uyumlu; eylem uzayı 37 kalıyor. Baseline tutor'lar bunu zaten güvenle atlıyor (Seray, PR #18 — `HELP_LADDER` değişmedi, genel maskelenmiş-adım-atlama mantığı sayesinde) | RQ1 | 7.1 | UC-03 | 1 |
 | FR-21 | Gözlem vektörü (143 boyut = Karar Dokümanı'nın 117'si + Elifnaz'ın formal tanımını bekleyen 26 rezerve) — **düzeltme (25 Kasım):** "son eylem" artık gözlemde (bkz. Seray'ın bulduğu eksiklik); **düzeltme (28 Kasım):** ön test, son N cevap, eylem sayaçları, son alıştırma adımı blokları yanlışlıkla global/basitleştirilmiş kodlanmıştı — Karar Dokümanı'nın beceri-bazlı tasarımına göre yeniden yazıldı; **kritik düzeltme (23 Aralık, Seray bulmuş — NFR-02 ihlali):** gözlemdeki ön test bloğu gizli durumdan hesaplanan `expected_test_score()`'u kullanıyordu, yani politika öğrencinin gerçek bilgi düzeyini dolaylı olarak görüyordu. Artık her zaman gerçek, örneklenmiş bir ön test (`sampled_test_score()`, beceri başına 2 soru) kullanılıyor; ödül hesabı (`_pretest_score_for_reward`) ayrı tutuldu ve `reward_mode`'a göre beklenen/örneklemeli seçiliyor | RQ1, RQ2 | 7.1 | UC-02, UC-03 | 1 |
 | FR-22 | Ödül (beklenen kazanç − maliyet) **— onaylandı (hoca, 24 Kasım); kritik hata düzeltildi (28 Kasım, Seray bulmuş):** son test hiç hesaplanmıyordu (kazanç hep ~0 çıkıyordu) ve öğretim eylemleri (ipucu, çözümlü örnek, konu anlatımı) simülatöre hiç iletilmiyordu. `expected_test_score()` ve `teach()` artık bağlı | RQ1 | 7.1, 8.4* | — | 1 |
 | FR-33 | Oturum adım kaydı | RQ1 (analiz) | 7.3*, 9.1* | UC-03, UC-07 | 1 |

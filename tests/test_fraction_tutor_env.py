@@ -204,7 +204,28 @@ def test_prerequisite_mask_opens_dependent_skill_once_threshold_met():
     assert mask[1 * 6 + 5] == False
 
 
-def test_misconception_feedback_masked_without_outstanding_wrong_answer():
+def test_misconception_feedback_is_unconditionally_masked_in_semester_1():
+    """Report counts misconception_feedback closed alongside short_lecture for
+    semester 1 (fix, mirrors SHORT_LECTURE_ENABLED). Stays masked even with an
+    outstanding wrong answer tied to a known misconception."""
+    import src.core.fraction_tutor_env as env_module
+
+    assert env_module.MISCONCEPTION_FEEDBACK_ENABLED is False
+    env = FractionTutorEnv(student_model=FakeStudentModel(always_correct=False))
+    env.reset(seed=0)
+    set_tracker_belief(env, 0, 0.9)
+    env.step(0)  # S1 easy_question -> wrong answer, misconception recorded
+    mask = env.action_masks()
+    misconception_feedback_action = 0 * 6 + 5
+    assert mask[misconception_feedback_action] == False
+
+
+def test_misconception_feedback_masked_without_outstanding_wrong_answer(monkeypatch):
+    """Dormant semester-2 path: once MISCONCEPTION_FEEDBACK_ENABLED flips back
+    to True, feedback is still gated on having an outstanding wrong answer."""
+    import src.core.fraction_tutor_env as env_module
+
+    monkeypatch.setattr(env_module, "MISCONCEPTION_FEEDBACK_ENABLED", True)
     env = make_env()
     env.reset(seed=0)
     set_tracker_belief(env, 0, 0.9)
@@ -213,7 +234,11 @@ def test_misconception_feedback_masked_without_outstanding_wrong_answer():
     assert mask[misconception_feedback_action] == False
 
 
-def test_misconception_feedback_opens_after_wrong_answer():
+def test_misconception_feedback_opens_after_wrong_answer_once_reenabled(monkeypatch):
+    """Same dormant path: once re-enabled, a tied wrong answer opens it."""
+    import src.core.fraction_tutor_env as env_module
+
+    monkeypatch.setattr(env_module, "MISCONCEPTION_FEEDBACK_ENABLED", True)
     env = FractionTutorEnv(student_model=FakeStudentModel(always_correct=False))
     env.reset(seed=0)
     set_tracker_belief(env, 0, 0.9)
