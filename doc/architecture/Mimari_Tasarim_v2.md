@@ -1,11 +1,21 @@
-# Sistem Mimarisi ve Ödünleşimler (WBS 4.3) — v10
+# Sistem Mimarisi ve Ödünleşimler (WBS 4.3) — v11
 
-*Do RL Tutors Generalize? · Hazırlayan: İrem · v10, 23 Aralık 2026 · Temel: İzlenebilirlik/Mimari taslağı v3 (18 Kasım),
+*Do RL Tutors Generalize? · Hazırlayan: İrem · v11, 23 Aralık 2026 · Temel: İzlenebilirlik/Mimari taslağı v3 (18 Kasım),
 onaylı TÜBİTAK metni (Şekil 1), Karar Dokümanı (Gözlem/Eylem/Ödül), Seray'ın Beceri Grafiği ve Use Case belgesi v2,
 24 Kasım danışman görüşmesi (FR-22 onayı), Seray'ın 25 Kasım'da bulduğu "son eylem" eksikliği,
 25 Kasım açık-nokta gözden geçirmesi, 28 Kasım gözlem blok yapısı düzeltmesi, 28 Kasım ödül hesabı düzeltmesi,
 23 Aralık gözlemdeki bilgi sızıntısı düzeltmesi (Seray bulmuş, NFR-02), 23 Aralık gamma düzeltmesi,
-23 Aralık örnek tutarlılığı düzeltmesi (Seray bulmuş).*
+23 Aralık örnek tutarlılığı düzeltmesi (Seray bulmuş), 23 Aralık konu anlatımı kapatma (kod/rapor tutarsızlığı).*
+
+## v10 → v11 değişikliği: konu anlatımı (short_lecture) koşulsuz kapatıldı
+
+Rapor "1. dönemde konu anlatımı kapalı" diyordu, kod bunu izin veriyordu (sadece art arda tekrarı
+engelliyordu). `SHORT_LECTURE_ENABLED = False` ile artık koşulsuz maskeleniyor (eylem uzayı 37 kalıyor,
+içerik hazır olunca 2. dönemde açılacak). Seray'ın (PR #18, `seray/tutor-uyum`) baseline tutor'ları zaten
+**herhangi bir** maskelenmiş eylemi güvenle atlayacak şekilde genelleştirmişti (`RuleBasedTutor`'ın
+yardım merdiveni, `FixedCurriculumTutor`'ın yedek mekanizması, `test_sessions_run_with_teaching_actions_closed`)
+— bu bayrağı koymak sadece onun zaten desteklediği durumu kalıcı hâle getirdi, tutor tarafında hiçbir
+değişiklik gerekmedi.
 
 ## v9 → v10 değişikliği: örnek tutarlılığı düzeltildi (Seray bulmuş)
 
