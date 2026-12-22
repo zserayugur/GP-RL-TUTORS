@@ -1,9 +1,10 @@
 import numpy as np
 import pytest
 
-from src.core.fraction_tutor_env import ACTION_NAMES, FINISH_ACTION, NUM_SKILLS, FractionTutorEnv
+from src.core.fraction_tutor_env import ACTION_COST, ACTION_NAMES, FINISH_ACTION, NUM_SKILLS, FractionTutorEnv
 from src.core.simulator_a_bkt import (
     ASSISTMENTS_BKT_PARAMS,
+    DEFAULT_ACTION_EFFECTS,
     PROFILES,
     SIMULATOR_ID,
     SimulatorA,
@@ -141,6 +142,16 @@ def test_works_inside_env():
         steps += 1
     assert steps == env.max_steps
     assert set(ACTION_NAMES) >= {"hint", "worked_example"}
+
+
+def test_worked_example_is_not_dominated_by_hint():
+    """Seray's finding (28 Kasim): hint and worked_example had equal teaching
+    multipliers (1.0) while worked_example costs more (1.5 vs 1.0) - so it
+    taught no more than the cheaper hint and a rational tutor would never
+    pick it. Its effect-per-cost ratio must now be strictly better."""
+    hint_value_per_cost = DEFAULT_ACTION_EFFECTS["hint"] / ACTION_COST["hint"]
+    worked_example_value_per_cost = DEFAULT_ACTION_EFFECTS["worked_example"] / ACTION_COST["worked_example"]
+    assert worked_example_value_per_cost > hint_value_per_cost
 
 
 def test_make_env_uses_fitted_params_not_the_generic_placeholder():

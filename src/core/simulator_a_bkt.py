@@ -22,6 +22,11 @@ What is an assumption and still to be decided (marked "ASSUMPTION" below):
   - Effects of actions that are not in the data (hint, worked example, lecture,
     feedback) are hypothetical: an extra learning probability equal to
     `multiplier * T`, with multiplier in [0.5, 2] (WBS 6.4, K0-K3 ablation).
+    worked_example defaults to the upper end (2.0, per [51] Sweller & Cooper)
+    so it is not strictly dominated by the cheaper hint action (fix, 28 Kasim,
+    Seray's finding) - both were 1.0 before, so worked_example (cost 1.5)
+    never taught more than hint (cost 1.0) and a rational tutor would never
+    pick it.
   - Hard vs easy question: BKT has no difficulty, so a hard question halves G
     and raises S by 1.5x.
   - Exercises (multiple choice) use Eedi NeurIPS G/S (WBS 5.5); tests (short
@@ -91,9 +96,18 @@ BASE_PROFILE = Profile("base")
 
 # --- Action effects (ASSUMPTION, WBS 6.4) -------------------------------------
 # Extra learning probability = multiplier * T. 1.0 is the centre of [0.5, 2].
+#
+# Fix (28 Kasim, Seray's finding): hint and worked_example were both 1.0, but
+# worked_example costs more (1.5 vs hint's 1.0, see ACTION_COST in
+# fraction_tutor_env.py). With equal teaching effect, worked_example was
+# strictly dominated by hint - a rational tutor would never pick it. Per [51]
+# Sweller & Cooper (1985): worked examples can be MORE effective than solving
+# problems for novices, so it is set to the upper end of the assumed [0.5, 2]
+# range here (the K0-K3 ablation still studies the full range by overriding
+# `action_effects` directly, e.g. K0 = {"hint": 0.0, "worked_example": 0.0}).
 DEFAULT_ACTION_EFFECTS: dict[str, float] = {
     "hint": 1.0,
-    "worked_example": 1.0,
+    "worked_example": 2.0,
     "short_lecture": 1.0,
     "misconception_feedback": 0.0,  # no misconception layer yet
 }
