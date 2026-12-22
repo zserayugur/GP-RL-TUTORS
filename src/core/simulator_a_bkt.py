@@ -72,6 +72,12 @@ MC_GUESS_SLIP: tuple[tuple[float, float] | None, ...] = (
     (0.421, 0.132),  # S6
 )
 
+# Policy-side tracker (FR-34): L0/T from ASSISTments, G/S from multiple choice,
+# because the exercise items the tracker observes are multiple choice.
+TRACKER_BKT_PARAMS: tuple[BKTParams, ...] = tuple(
+    BKTParams(l0=p.l0, t=p.t, g=g, s=s) for p, (g, s) in zip(ASSISTMENTS_BKT_PARAMS, MC_GUESS_SLIP)
+)
+
 
 # --- Student types (ASSUMPTION, proposal) -------------------------------------
 @dataclass(frozen=True)
@@ -250,10 +256,10 @@ assert set(DEFAULT_ACTION_EFFECTS) | {"easy_question", "hard_question"} == set(A
 
 def make_env(profile: str | None = None, **env_kwargs) -> FractionTutorEnv:
     """FractionTutorEnv wired to Simulator A, with the policy-side BKT tracker
-    (FR-34) seeded from the same ASSISTments fit instead of the generic
-    uniform placeholder in bkt_tracker.DEFAULT_PARAMS."""
+    (FR-34) seeded from the fitted L0/T and the multiple-choice G/S instead of
+    the generic uniform placeholder in bkt_tracker.DEFAULT_PARAMS."""
     return FractionTutorEnv(
         student_model=SimulatorA(profile=profile),
-        bkt_params=ASSISTMENTS_BKT_PARAMS,
+        bkt_params=TRACKER_BKT_PARAMS,
         **env_kwargs,
     )

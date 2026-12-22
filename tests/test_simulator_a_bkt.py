@@ -191,3 +191,11 @@ def test_make_env_uses_fitted_params_not_the_generic_placeholder():
     expected_l0 = np.array([p.l0 for p in ASSISTMENTS_BKT_PARAMS], dtype=np.float32)
     assert np.allclose(env._bkt_tracker.estimate(), expected_l0)
     assert not np.allclose(expected_l0, 0.3)  # sanity: real values aren't the placeholder
+
+
+def test_tracker_uses_multiple_choice_guess_slip():
+    """Exercise items are multiple choice, so the tracker must expect MC guessing."""
+    from src.core.simulator_a_bkt import MC_GUESS_SLIP
+
+    env = make_env()
+    assert [(p.g, p.s) for p in env._bkt_tracker._params] == list(MC_GUESS_SLIP)

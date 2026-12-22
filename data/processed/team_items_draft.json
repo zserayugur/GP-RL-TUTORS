@@ -354,28 +354,28 @@
   "pool": "teaching",
   "item_format": "multiple_choice",
   "difficulty": "easy",
-  "question_text": "Complete the statement \\( \\frac{2}{7}=\\frac{6}{?} \\)",
-  "correct_answer": "B",
+  "question_text": "Complete the statement \\( \\frac{4}{7}=\\frac{12}{?} \\)",
+  "correct_answer": "C",
   "options": [
    {
     "label": "A",
-    "text": "\\( 6 \\)",
+    "text": "\\( 7 \\)",
     "misconception_id": 120
    },
    {
     "label": "B",
+    "text": "\\( 12 \\)",
+    "misconception_id": 120
+   },
+   {
+    "label": "C",
     "text": "\\( 21 \\)",
     "misconception_id": null
    },
    {
-    "label": "C",
-    "text": "\\( 11 \\)",
-    "misconception_id": 1429
-   },
-   {
     "label": "D",
-    "text": "\\( 7 \\)",
-    "misconception_id": 120
+    "text": "\\( 15 \\)",
+    "misconception_id": 1429
    }
   ],
   "source": "team",
@@ -593,5 +593,985 @@
   "status": "pending",
   "created_by": "claude-draft",
   "template": "s1_missing_denominator"
+ },
+ {
+  "skill_id": "S2",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "easy",
+  "question_text": "Which option shows \\( \\frac{3}{4} \\), \\( \\frac{2}{5} \\), \\( \\frac{7}{10} \\) in order from smallest to largest?",
+  "correct_answer": "D",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( \\frac{3}{4} \\), \\( \\frac{7}{10} \\), \\( \\frac{2}{5} \\)",
+    "misconception_id": 2212
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{3}{4} \\), \\( \\frac{2}{5} \\), \\( \\frac{7}{10} \\)",
+    "misconception_id": 2030
+   },
+   {
+    "label": "C",
+    "text": "\\( \\frac{2}{5} \\), \\( \\frac{3}{4} \\), \\( \\frac{7}{10} \\)",
+    "misconception_id": 684
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{2}{5} \\), \\( \\frac{7}{10} \\), \\( \\frac{3}{4} \\)",
+    "misconception_id": null
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s2_order"
+ },
+ {
+  "skill_id": "S2",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "easy",
+  "question_text": "Which option shows \\( \\frac{7}{12} \\), \\( \\frac{5}{6} \\), \\( \\frac{3}{8} \\) in order from smallest to largest?",
+  "correct_answer": "B",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( \\frac{3}{8} \\), \\( \\frac{5}{6} \\), \\( \\frac{7}{12} \\)",
+    "misconception_id": 684
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{3}{8} \\), \\( \\frac{7}{12} \\), \\( \\frac{5}{6} \\)",
+    "misconception_id": null
+   },
+   {
+    "label": "C",
+    "text": "\\( \\frac{5}{6} \\), \\( \\frac{7}{12} \\), \\( \\frac{3}{8} \\)",
+    "misconception_id": 2212
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{5}{6} \\), \\( \\frac{3}{8} \\), \\( \\frac{7}{12} \\)",
+    "misconception_id": 2030
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s2_order"
+ },
+ {
+  "skill_id": "S2",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "easy",
+  "question_text": "Which option shows \\( \\frac{5}{9} \\), \\( \\frac{2}{3} \\), \\( \\frac{1}{6} \\) in order from smallest to largest?",
+  "correct_answer": "D",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( \\frac{2}{3} \\), \\( \\frac{5}{9} \\), \\( \\frac{1}{6} \\)",
+    "misconception_id": 2212
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{2}{3} \\), \\( \\frac{1}{6} \\), \\( \\frac{5}{9} \\)",
+    "misconception_id": 2030
+   },
+   {
+    "label": "C",
+    "text": "\\( \\frac{1}{6} \\), \\( \\frac{2}{3} \\), \\( \\frac{5}{9} \\)",
+    "misconception_id": 684
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{1}{6} \\), \\( \\frac{5}{9} \\), \\( \\frac{2}{3} \\)",
+    "misconception_id": null
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s2_order"
+ },
+ {
+  "skill_id": "S2",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "hard",
+  "question_text": "Which option shows \\( \\frac{3}{7} \\), \\( \\frac{2}{3} \\), \\( \\frac{1}{4} \\) in order from smallest to largest?",
+  "correct_answer": "B",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( \\frac{1}{4} \\), \\( \\frac{2}{3} \\), \\( \\frac{3}{7} \\)",
+    "misconception_id": 684
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{1}{4} \\), \\( \\frac{3}{7} \\), \\( \\frac{2}{3} \\)",
+    "misconception_id": null
+   },
+   {
+    "label": "C",
+    "text": "\\( \\frac{2}{3} \\), \\( \\frac{3}{7} \\), \\( \\frac{1}{4} \\)",
+    "misconception_id": 2212
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{2}{3} \\), \\( \\frac{1}{4} \\), \\( \\frac{3}{7} \\)",
+    "misconception_id": 2030
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s2_order"
+ },
+ {
+  "skill_id": "S2",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "easy",
+  "question_text": "Which option shows \\( \\frac{5}{12} \\), \\( \\frac{3}{4} \\), \\( \\frac{7}{8} \\) in order from largest to smallest?",
+  "correct_answer": "D",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( \\frac{5}{12} \\), \\( \\frac{3}{4} \\), \\( \\frac{7}{8} \\)",
+    "misconception_id": 2212
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{5}{12} \\), \\( \\frac{7}{8} \\), \\( \\frac{3}{4} \\)",
+    "misconception_id": 2030
+   },
+   {
+    "label": "C",
+    "text": "\\( \\frac{7}{8} \\), \\( \\frac{5}{12} \\), \\( \\frac{3}{4} \\)",
+    "misconception_id": 684
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{7}{8} \\), \\( \\frac{3}{4} \\), \\( \\frac{5}{12} \\)",
+    "misconception_id": null
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s2_order"
+ },
+ {
+  "skill_id": "S2",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "easy",
+  "question_text": "Which option shows \\( \\frac{3}{8} \\), \\( \\frac{1}{2} \\), \\( \\frac{5}{6} \\) in order from largest to smallest?",
+  "correct_answer": "A",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( \\frac{5}{6} \\), \\( \\frac{1}{2} \\), \\( \\frac{3}{8} \\)",
+    "misconception_id": null
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{3}{8} \\), \\( \\frac{1}{2} \\), \\( \\frac{5}{6} \\)",
+    "misconception_id": 2212
+   },
+   {
+    "label": "C",
+    "text": "\\( \\frac{3}{8} \\), \\( \\frac{5}{6} \\), \\( \\frac{1}{2} \\)",
+    "misconception_id": 2030
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{5}{6} \\), \\( \\frac{3}{8} \\), \\( \\frac{1}{2} \\)",
+    "misconception_id": 684
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s2_order"
+ },
+ {
+  "skill_id": "S2",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "hard",
+  "question_text": "Which option shows \\( \\frac{7}{10} \\), \\( \\frac{1}{9} \\), \\( \\frac{4}{5} \\) in order from largest to smallest?",
+  "correct_answer": "C",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( \\frac{7}{10} \\), \\( \\frac{1}{9} \\), \\( \\frac{4}{5} \\)",
+    "misconception_id": 2030
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{7}{10} \\), \\( \\frac{4}{5} \\), \\( \\frac{1}{9} \\)",
+    "misconception_id": 684
+   },
+   {
+    "label": "C",
+    "text": "\\( \\frac{4}{5} \\), \\( \\frac{7}{10} \\), \\( \\frac{1}{9} \\)",
+    "misconception_id": null
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{1}{9} \\), \\( \\frac{7}{10} \\), \\( \\frac{4}{5} \\)",
+    "misconception_id": 2212
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s2_order"
+ },
+ {
+  "skill_id": "S2",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "hard",
+  "question_text": "Which of these fractions is the largest? \\( \\frac{1}{6} \\), \\( \\frac{5}{8} \\), \\( \\frac{3}{4} \\), \\( \\frac{4}{9} \\)",
+  "correct_answer": "A",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( \\frac{3}{4} \\)",
+    "misconception_id": null
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{1}{6} \\)",
+    "misconception_id": 2212
+   },
+   {
+    "label": "C",
+    "text": "\\( \\frac{4}{9} \\)",
+    "misconception_id": 2030
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{5}{8} \\)",
+    "misconception_id": 684
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s2_extreme"
+ },
+ {
+  "skill_id": "S2",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "hard",
+  "question_text": "Which of these fractions is the largest? \\( \\frac{7}{10} \\), \\( \\frac{1}{3} \\), \\( \\frac{5}{12} \\), \\( \\frac{4}{5} \\)",
+  "correct_answer": "D",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( \\frac{1}{3} \\)",
+    "misconception_id": 2212
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{5}{12} \\)",
+    "misconception_id": 2030
+   },
+   {
+    "label": "C",
+    "text": "\\( \\frac{7}{10} \\)",
+    "misconception_id": 684
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{4}{5} \\)",
+    "misconception_id": null
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s2_extreme"
+ },
+ {
+  "skill_id": "S2",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "easy",
+  "question_text": "Which of these fractions is the smallest? \\( \\frac{3}{4} \\), \\( \\frac{3}{10} \\), \\( \\frac{9}{10} \\), \\( \\frac{2}{5} \\)",
+  "correct_answer": "B",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( \\frac{2}{5} \\)",
+    "misconception_id": 684
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{3}{10} \\)",
+    "misconception_id": null
+   },
+   {
+    "label": "C",
+    "text": "\\( \\frac{9}{10} \\)",
+    "misconception_id": 2212
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{3}{4} \\)",
+    "misconception_id": 2030
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s2_extreme"
+ },
+ {
+  "skill_id": "S2",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "hard",
+  "question_text": "Which of these fractions is the smallest? \\( \\frac{7}{8} \\), \\( \\frac{2}{3} \\), \\( \\frac{2}{9} \\), \\( \\frac{1}{4} \\)",
+  "correct_answer": "B",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( \\frac{1}{4} \\)",
+    "misconception_id": 684
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{2}{9} \\)",
+    "misconception_id": null
+   },
+   {
+    "label": "C",
+    "text": "\\( \\frac{7}{8} \\)",
+    "misconception_id": 2212
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{2}{3} \\)",
+    "misconception_id": 2030
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s2_extreme"
+ },
+ {
+  "skill_id": "S2",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "hard",
+  "question_text": "Four friends are reading the same book. So far they have read these parts of it: Ada \\( \\frac{3}{10} \\), Ben \\( \\frac{5}{8} \\), Cem \\( \\frac{1}{5} \\), Defne \\( \\frac{3}{4} \\). Who has read the most?",
+  "correct_answer": "A",
+  "options": [
+   {
+    "label": "A",
+    "text": "Defne",
+    "misconception_id": null
+   },
+   {
+    "label": "B",
+    "text": "Cem",
+    "misconception_id": 2212
+   },
+   {
+    "label": "C",
+    "text": "Ada",
+    "misconception_id": 2030
+   },
+   {
+    "label": "D",
+    "text": "Ben",
+    "misconception_id": 684
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s2_word_problem"
+ },
+ {
+  "skill_id": "S4",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "easy",
+  "question_text": "Calculate: \\( \\frac{2}{3} \\times \\frac{4}{5} \\)",
+  "correct_answer": "D",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( \\frac{6}{8} \\)",
+    "misconception_id": 1980
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{6}{15} \\)",
+    "misconception_id": 317
+   },
+   {
+    "label": "C",
+    "text": "\\( \\frac{8}{8} \\)",
+    "misconception_id": 1280
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{8}{15} \\)",
+    "misconception_id": null
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s4_fraction_fraction"
+ },
+ {
+  "skill_id": "S4",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "easy",
+  "question_text": "Calculate: \\( \\frac{3}{4} \\times \\frac{5}{7} \\)",
+  "correct_answer": "C",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( \\frac{8}{28} \\)",
+    "misconception_id": 317
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{15}{11} \\)",
+    "misconception_id": 1280
+   },
+   {
+    "label": "C",
+    "text": "\\( \\frac{15}{28} \\)",
+    "misconception_id": null
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{8}{11} \\)",
+    "misconception_id": 1980
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s4_fraction_fraction"
+ },
+ {
+  "skill_id": "S4",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "hard",
+  "question_text": "Calculate: \\( \\frac{2}{9} \\times \\frac{4}{5} \\)",
+  "correct_answer": "B",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( \\frac{8}{14} \\)",
+    "misconception_id": 1280
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{8}{45} \\)",
+    "misconception_id": null
+   },
+   {
+    "label": "C",
+    "text": "\\( \\frac{6}{14} \\)",
+    "misconception_id": 1980
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{6}{45} \\)",
+    "misconception_id": 317
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s4_fraction_fraction"
+ },
+ {
+  "skill_id": "S4",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "easy",
+  "question_text": "Calculate: \\( \\frac{2}{7} \\times 3 \\)",
+  "correct_answer": "B",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( \\frac{23}{7} \\)",
+    "misconception_id": 1416
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{6}{7} \\)",
+    "misconception_id": null
+   },
+   {
+    "label": "C",
+    "text": "\\( \\frac{6}{21} \\)",
+    "misconception_id": 1976
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{2}{21} \\)",
+    "misconception_id": 78
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s4_fraction_integer"
+ },
+ {
+  "skill_id": "S4",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "easy",
+  "question_text": "Calculate: \\( \\frac{3}{8} \\times 5 \\)",
+  "correct_answer": "B",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( \\frac{43}{8} \\)",
+    "misconception_id": 1416
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{15}{8} \\)",
+    "misconception_id": null
+   },
+   {
+    "label": "C",
+    "text": "\\( \\frac{15}{40} \\)",
+    "misconception_id": 1976
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{3}{40} \\)",
+    "misconception_id": 78
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s4_fraction_integer"
+ },
+ {
+  "skill_id": "S4",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "easy",
+  "question_text": "Calculate: \\( \\frac{2}{9} \\times 4 \\)",
+  "correct_answer": "C",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( \\frac{2}{36} \\)",
+    "misconception_id": 78
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{38}{9} \\)",
+    "misconception_id": 1416
+   },
+   {
+    "label": "C",
+    "text": "\\( \\frac{8}{9} \\)",
+    "misconception_id": null
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{8}{36} \\)",
+    "misconception_id": 1976
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s4_fraction_integer"
+ },
+ {
+  "skill_id": "S4",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "hard",
+  "question_text": "Calculate: \\( 2 \\frac{1}{5} \\times 3 \\)",
+  "correct_answer": "C",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( 6 \\frac{1}{15} \\)",
+    "misconception_id": 78
+   },
+   {
+    "label": "B",
+    "text": "\\( 5 \\frac{1}{5} \\)",
+    "misconception_id": 1416
+   },
+   {
+    "label": "C",
+    "text": "\\( 6 \\frac{3}{5} \\)",
+    "misconception_id": null
+   },
+   {
+    "label": "D",
+    "text": "\\( 6 \\frac{1}{5} \\)",
+    "misconception_id": 1807
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s4_mixed_integer"
+ },
+ {
+  "skill_id": "S4",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "hard",
+  "question_text": "A garden covers \\( \\frac{3}{4} \\) of a field. Vegetables grow in \\( \\frac{3}{5} \\) of the garden. What fraction of the field is used for vegetables?",
+  "correct_answer": "B",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( \\frac{9}{9} \\)",
+    "misconception_id": 1280
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{9}{20} \\)",
+    "misconception_id": null
+   },
+   {
+    "label": "C",
+    "text": "\\( \\frac{6}{9} \\)",
+    "misconception_id": 1980
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{6}{20} \\)",
+    "misconception_id": 317
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s4_word_problem"
+ },
+ {
+  "skill_id": "S5",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "easy",
+  "question_text": "Calculate: \\( \\frac{3}{4} \\div 2 \\)",
+  "correct_answer": "D",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( \\frac{6}{4} \\)",
+    "misconception_id": 609
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{6}{8} \\)",
+    "misconception_id": 1621
+   },
+   {
+    "label": "C",
+    "text": "\\( \\frac{8}{3} \\)",
+    "misconception_id": 1152
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{3}{8} \\)",
+    "misconception_id": null
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s5_fraction_integer"
+ },
+ {
+  "skill_id": "S5",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "easy",
+  "question_text": "Calculate: \\( \\frac{5}{6} \\div 3 \\)",
+  "correct_answer": "C",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( \\frac{15}{18} \\)",
+    "misconception_id": 1621
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{18}{5} \\)",
+    "misconception_id": 1152
+   },
+   {
+    "label": "C",
+    "text": "\\( \\frac{5}{18} \\)",
+    "misconception_id": null
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{15}{6} \\)",
+    "misconception_id": 609
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s5_fraction_integer"
+ },
+ {
+  "skill_id": "S5",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "easy",
+  "question_text": "Calculate: \\( \\frac{4}{7} \\div 5 \\)",
+  "correct_answer": "A",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( \\frac{4}{35} \\)",
+    "misconception_id": null
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{20}{7} \\)",
+    "misconception_id": 609
+   },
+   {
+    "label": "C",
+    "text": "\\( \\frac{20}{35} \\)",
+    "misconception_id": 1621
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{35}{4} \\)",
+    "misconception_id": 1152
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s5_fraction_integer"
+ },
+ {
+  "skill_id": "S5",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "easy",
+  "question_text": "Calculate: \\( 5 \\div \\frac{2}{3} \\)",
+  "correct_answer": "C",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( 15 \\)",
+    "misconception_id": 839
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{2}{15} \\)",
+    "misconception_id": 1152
+   },
+   {
+    "label": "C",
+    "text": "\\( \\frac{15}{2} \\)",
+    "misconception_id": null
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{10}{3} \\)",
+    "misconception_id": 733
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s5_integer_fraction"
+ },
+ {
+  "skill_id": "S5",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "hard",
+  "question_text": "Calculate: \\( \\frac{2}{5} \\div \\frac{3}{4} \\)",
+  "correct_answer": "C",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( \\frac{20}{6} \\)",
+    "misconception_id": 1749
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{8}{5} \\)",
+    "misconception_id": 839
+   },
+   {
+    "label": "C",
+    "text": "\\( \\frac{8}{15} \\)",
+    "misconception_id": null
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{15}{8} \\)",
+    "misconception_id": 1152
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s5_fraction_fraction"
+ },
+ {
+  "skill_id": "S5",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "hard",
+  "question_text": "Calculate: \\( \\frac{4}{9} \\div \\frac{3}{5} \\)",
+  "correct_answer": "D",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( \\frac{27}{20} \\)",
+    "misconception_id": 1152
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{45}{12} \\)",
+    "misconception_id": 1749
+   },
+   {
+    "label": "C",
+    "text": "\\( \\frac{20}{9} \\)",
+    "misconception_id": 839
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{20}{27} \\)",
+    "misconception_id": null
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s5_fraction_fraction"
+ },
+ {
+  "skill_id": "S5",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "hard",
+  "question_text": "Calculate: \\( 4 \\frac{2}{3} \\div 2 \\)",
+  "correct_answer": "B",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( \\frac{6}{14} \\)",
+    "misconception_id": 1152
+   },
+   {
+    "label": "B",
+    "text": "\\( 2 \\frac{1}{3} \\)",
+    "misconception_id": null
+   },
+   {
+    "label": "C",
+    "text": "\\( 4 \\frac{1}{3} \\)",
+    "misconception_id": 983
+   },
+   {
+    "label": "D",
+    "text": "\\( 2 \\frac{2}{3} \\)",
+    "misconception_id": 1418
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s5_mixed_integer"
+ },
+ {
+  "skill_id": "S5",
+  "pool": "teaching",
+  "item_format": "multiple_choice",
+  "difficulty": "hard",
+  "question_text": "A jug holds \\( 6 \\) litres of juice. How many bottles of \\( \\frac{3}{4} \\) litre can be filled from it?",
+  "correct_answer": "A",
+  "options": [
+   {
+    "label": "A",
+    "text": "\\( 8 \\)",
+    "misconception_id": null
+   },
+   {
+    "label": "B",
+    "text": "\\( \\frac{18}{4} \\)",
+    "misconception_id": 733
+   },
+   {
+    "label": "C",
+    "text": "\\( 24 \\)",
+    "misconception_id": 839
+   },
+   {
+    "label": "D",
+    "text": "\\( \\frac{3}{24} \\)",
+    "misconception_id": 1152
+   }
+  ],
+  "source": "team",
+  "license": "project (team-written)",
+  "status": "pending",
+  "created_by": "claude-draft",
+  "template": "s5_word_problem"
  }
 ]
