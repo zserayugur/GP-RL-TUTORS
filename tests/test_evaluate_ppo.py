@@ -1,8 +1,8 @@
 """WBS 8.2: evaluate_ppo must plug a trained MaskablePPO policy into the same
 held-out-student harness the baseline/LinUCB tutors use (run_session/
 SessionResult), not just report the SB3 training-rollout mean."""
-from src.core.fraction_tutor_env import FINISH_ACTION, FractionTutorEnv
-from src.core.simulator_a_bkt import SimulatorA
+from src.core.fraction_tutor_env import FINISH_ACTION
+from src.core.simulator_a_bkt import make_env
 from src.training.evaluate_ppo import PPOTutor, evaluate_checkpoint
 from src.training.train_ppo import train
 
@@ -10,7 +10,7 @@ from src.training.train_ppo import train
 def test_ppo_tutor_always_returns_a_currently_unmasked_action():
     model = train(total_timesteps=64, seed=0, n_steps=64, batch_size=32)
     tutor = PPOTutor(model)
-    env = FractionTutorEnv(student_model=SimulatorA())
+    env = make_env()
     obs, _ = env.reset(seed=0)
     tutor.reset(seed=0)
     mask = env.action_masks()
