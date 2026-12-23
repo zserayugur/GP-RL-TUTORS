@@ -2,6 +2,29 @@
 
 En yeni kayıt en üstte. Biçim için `README.md` dosyasına bak.
 
+## 2026-12-23 — Asıl PPO koşusu bitti: 10 seed × 1M adım, held-out değerlendirme (WBS 8.2)
+
+- **Ne yapıldı:** `evaluate_ppo.py`'deki BKT parametre düzeltmesinden sonra, Simülatör A üzerinde 10
+  bağımsız MaskablePPO koşusu (seed 0-9, her biri 1M adım, `gamma=0.999`, `misconception_feedback` +
+  `short_lecture` maskeli, `reward_mode="expected"`). Her koşu bitince aynı checkpoint, eğitimde hiç
+  görülmeyen 1000 öğrenciyle (`evaluate_ppo.evaluate_checkpoint`, seed 0-999) test edildi — rapora girecek
+  sayı eğitim eğrisi değil, bu.
+  - **Seed'ler arası sonuç (10 koşunun held-out ortalamalarının özeti):** gain ortalama **0,260** (std
+    0,009, min 0,244, max 0,273), reward ortalama **0,170** (std 0,005, min 0,161, max 0,178), maliyet
+    ortalama 29,8, adım ortalama 30,1. Seed'ler arası std çok düşük (gain için ~%3,5, reward için ~%3) —
+    tek bir şanslı/şanssız koşu değil, tutarlı bir sonuç.
+  - Toplam duvar saati ~111 dakika (10 × ~11 dakika).
+  - Checkpoint'ler ve eğitim eğrileri `models/checkpoints/ppo_seed{0-9}.zip` / `_monitor.csv`, özet
+    `models/checkpoints/ppo_10seed_summary.json` (hepsi `.gitignore`'da, repoya girmiyor).
+- **Sonuç / dosyalar:** Kod değişikliği yok, yalnızca deney çalıştırıldı. Sonuçlar bu kayıtta ve
+  Seray'a iletildi.
+- **Kararlar / açık noktalar:** Bu sayıları eski kural-tabanlı tutor rakamıyla (~0,13, geçersiz) değil,
+  Seray'ın aynı main'le yeniden aldığı baseline/LinUCB/K0-K3 sayılarıyla karşılaştıracağız.
+- **Kimi etkiliyor:** Seray — kendi sonuçlarını bu PPO sayılarıyla (gain=0,260, reward=0,170) yan yana
+  koyacak.
+- **Sıradaki adım:** Seray'ın yeniden aldığı baseline/LinUCB/K0-K3 sonuçlarını beklemek; hocayla
+  bugünkü toplantıda bu ilk 10-seed sonucu paylaşılabilir.
+
 ## 2026-12-23 — evaluate_ppo.py yanlış BKT parametreleriyle ortam kuruyordu (Seray bulmuş)
 
 - **Ne yapıldı:** Seray fark etti: `evaluate_ppo.py` (ve test dosyasındaki bir test) ortamı doğrudan
