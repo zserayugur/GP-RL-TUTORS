@@ -2,6 +2,29 @@
 
 En yeni kayıt en üstte. Biçim için `README.md` dosyasına bak.
 
+## 2026-12-23 — evaluate_ppo.py yanlış BKT parametreleriyle ortam kuruyordu (Seray bulmuş)
+
+- **Ne yapıldı:** Seray fark etti: `evaluate_ppo.py` (ve test dosyasındaki bir test) ortamı doğrudan
+  `FractionTutorEnv(student_model=SimulatorA(...))` ile kuruyordu — `bkt_params` verilmediği için politika
+  tarafı BKT izleyicisi (FR-34) `bkt_tracker`'ın genel yer tutucu (uniform) değerleriyle çalışıyordu. Eğitim
+  ise `simulator_a_bkt.make_env()` üzerinden gidiyor, o da `TRACKER_BKT_PARAMS` (fitted L0/T + çoktan
+  seçmeli G/S) ile çağırıyor. Yani değerlendirmedeki mastery tahmini (ve ona bağlı ön koşul maskesi),
+  politikanın eğitimde gördüğü dağılımla **uyuşmuyordu** — sayı gerçek ama yanlış bir ortamdan geliyordu.
+  - `src/training/evaluate_ppo.py`: `evaluate_checkpoint()` artık `make_env(profile=profile)` kullanıyor,
+    `FractionTutorEnv`/`SimulatorA`'yı doğrudan kurmuyor.
+  - `tests/test_evaluate_ppo.py`: `test_ppo_tutor_always_returns_a_currently_unmasked_action` de aynı
+    şekilde `make_env()`'e geçti.
+  - Modeli yeniden eğitmedim (aynı checkpoint, `models/checkpoints/ppo_trial_1M_seed0.zip`), yalnızca
+    değerlendirmeyi düzeltilmiş ortamla tekrar çalıştırdım: **gain=0,244, reward=0,161, cost=27,5,
+    adım=27,4** (önceki yanlış ortamla: gain=0,236, reward=0,151 — fark küçük ama gerçek, 10 seed'lik
+    asıl koşuda bu düzeltilmiş hâliyle başlanacak).
+- **Sonuç / dosyalar:** `src/training/evaluate_ppo.py`, `tests/test_evaluate_ppo.py`. 296 test geçiyor
+  (1 skip).
+- **Kararlar / açık noktalar:** —
+- **Kimi etkiliyor:** Seray — `evaluate_ppo.py` artık `make_env()`'i kullanıyor, imzasını değiştirirse
+  burayı da etkiler.
+- **Sıradaki adım:** 10 seed × 1M koşuyu bu düzeltilmiş `evaluate_ppo.py` ile değerlendireceğim.
+
 ## 2026-12-23 — Uzun PPO denemesi (1M adım, 1 seed) + held-out değerlendirme harness'i (WBS 8.2)
 
 - **Ne yapıldı:** Seray'ın isteğiyle (yanılgı geri bildirimi maskesi main'e girince) 1M adım/1 seed'lik

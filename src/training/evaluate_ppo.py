@@ -22,9 +22,8 @@ import argparse
 import numpy as np
 from sb3_contrib import MaskablePPO
 
-from ..core.fraction_tutor_env import FractionTutorEnv
 from ..core.run_baselines import SessionResult, action_shares, run_session
-from ..core.simulator_a_bkt import PROFILES, SimulatorA
+from ..core.simulator_a_bkt import PROFILES, make_env
 
 
 class PPOTutor:
@@ -53,7 +52,13 @@ def evaluate_checkpoint(
 ) -> list[SessionResult]:
     model = MaskablePPO.load(model_path)
     tutor = PPOTutor(model)
-    env = FractionTutorEnv(student_model=SimulatorA(profile=profile))
+    # make_env(), not a bare FractionTutorEnv(student_model=SimulatorA(...)) -
+    # the latter leaves bkt_params unset, so the policy-side BKT tracker (FR-34)
+    # falls back to bkt_tracker's generic uniform placeholder instead of the
+    # fitted L0/T + multiple-choice G/S that training actually saw (bug found
+    # by Seray, 23 Aralik: eval-time mastery estimate, and therefore the
+    # prerequisite mask, didn't match what the policy was trained against).
+    env = make_env(profile=profile)
     return [run_session(env, tutor, seed + i) for i in range(sessions)]
 
 
